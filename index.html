@@ -87,4 +87,31 @@
           </svg>
         </div>
         <div>
-          <span class="text-xl font-extrabold tracking-tight block leading-none">
+          <span class="text-xl font-extrabold tracking-tight block leading-none">CareCircle</span>
+          <span class="text-xs text-slate-300 font-medium mt-1 block">Family Care &amp; Safety Hub</span>
+        </div>
+      </div>
+
+      <!-- Active Circle Badge -->
+      <div class="mt-5 p-3 rounded-xl bg-slateNavy-800/90 border border-slateNavy-700">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-sage-200">Active Care Circle</span>
+          <span id="sync-badge" class="inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Saved Locally
+          </span>
+        </div>
+        <p id="sidebar-circle-name" class="font-bold text-sm text-white mt-1 truncate">Dad / Papa Care Circle</p>
+        <p id="sidebar-primary-name" class="text-xs text-slate-300 mt-0.5 truncate">Primary: Mom / Nana</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5" aria-label="Primary Navigation">
+      <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors bg-sage-600 text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Care Calendar</span>
+      </button>
+      <button onclick="switchTab('schedule')" data-nav="schedule" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Weekly Shifts &amp; Roster</span>
+      </button>
+      <button onclick="switchTab('meds')" data-nav="meds" class="
