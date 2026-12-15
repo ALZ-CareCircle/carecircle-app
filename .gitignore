@@ -1,0 +1,15 @@
+# Editor temp & swap files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Local notes & scratchpad files
+*.local.md
+notes/
+
+# Sensitive local config / environment files
+.env
+.env.*
+config.local.js
