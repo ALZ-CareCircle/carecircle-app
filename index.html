@@ -50,4 +50,348 @@
       <button onclick="switchTab('logs')" data-nav="logs" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Handoff Log</button>
     </nav>
     <div class="p-4 border-t border-slateNavy-800 space-y-2">
-      <button onclick="openSetupModal()" class="w-full py-2.5 px-4 rounded-xl bg-slateNavy-800 text-slate-200 font-semibold text-xs border border-slate
+      <button onclick="openSetupModal()" class="w-full py-2.5 px-4 rounded-xl bg-slateNavy-800 text-slate-200 font-semibold text-xs border border-slateNavy-700">Customize Care Circle</button>
+    </div>
+  </aside>
+
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-16">
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-cream-200 px-4 sm:px-6 py-3.5">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 id="header-title" class="text-lg sm:text-xl font-extrabold text-slateNavy-900">Dad / Papa Care Circle</h1>
+          <p id="header-subtitle" class="text-xs text-slate-600">Primary: Mom / Nana</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="active-member-select" onchange="setActiveMember(this.value)" class="bg-cream-100 border border-cream-200 rounded-xl px-2.5 py-1.5 text-xs font-bold"></select>
+          <button onclick="openSetupModal()" class="py-2 px-3 rounded-xl bg-sage-600 text-white font-bold text-xs">Settings</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <div class="bg-white rounded-2xl p-4 border border-cream-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-extrabold">Medication Check-Off</h2>
+          <p id="quick-med-status" class="text-xs text-slate-500">0 of 0 checked off</p>
+        </div>
+        <div id="quick-med-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <section id="view-calendar" class="view-section space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="navigateCalendar(-1)" class="px-3 py-1.5 rounded-xl bg-cream-100 font-bold text-xs">Prev</button>
+            <h2 id="calendar-period-title" class="text-base font-extrabold min-w-[180px] text-center">December 2026</h2>
+            <button onclick="navigateCalendar(1)" class="px-3 py-1.5 rounded-xl bg-cream-100 font-bold text-xs">Next</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setCalendarFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slateNavy-900 text-white">All</button>
+            <button onclick="setCalendarFilter('care')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100">Care Support</button>
+            <button onclick="setCalendarFilter('meal')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100">Meals &amp; Errands</button>
+            <button onclick="openDayDrawer(selectedDateKey)" class="px-3.5 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">+ Add Entry</button>
+          </div>
+        </div>
+        <div id="calendar-grid-wrapper" class="bg-white rounded-2xl border border-cream-200 overflow-hidden"></div>
+      </section>
+
+      <section id="view-schedule" class="view-section hidden space-y-4">
+        <div id="weekly-schedule-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <section id="view-meds" class="view-section hidden space-y-4">
+        <div id="medication-list-container" class="space-y-2.5"></div>
+      </section>
+
+      <section id="view-safety" class="view-section hidden space-y-4">
+        <div id="safety-checklist-container" class="space-y-2.5"></div>
+      </section>
+
+      <section id="view-playbook" class="view-section hidden space-y-4">
+        <div id="playbook-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="view-logs" class="view-section hidden space-y-4">
+        <div id="handoff-feed-list" class="space-y-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="day-drawer-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="bg-slateNavy-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="drawer-date-title" class="text-lg font-extrabold">Date</h3>
+        <button onclick="closeModal('day-drawer-modal')" class="px-3 py-1 rounded-lg bg-slateNavy-800 text-xs font-bold">Close</button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div id="drawer-events-list" class="space-y-2.5"></div>
+        <form onsubmit="addCalendarEvent(event)" class="pt-4 border-t border-cream-200 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="new-cal-type" class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold">
+              <option value="care">Care Support</option>
+              <option value="meal">Meal Drop-off</option>
+              <option value="errand">Errand</option>
+            </select>
+            <input id="new-cal-title" type="text" required placeholder="Title" class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+          </div>
+          <input id="new-cal-description" type="text" placeholder="Description (e.g., menu dish to avoid repeats)" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="new-cal-start" type="time" value="15:30" required class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+            <input id="new-cal-end" type="time" value="18:30" required class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Add to Date</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-extrabold">Customize Care Circle</h3>
+      <form onsubmit="saveCircleCustomization(event)" class="space-y-3 text-sm">
+        <input id="setup-circle-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
+        <input id="setup-primary-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
+        <input id="setup-care-window" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
+        <label class="flex items-center gap-2 text-xs font-bold">
+          <input id="setup-show-aide" type="checkbox" class="w-4 h-4 accent-sage-600" />
+          <span>Show VA / Paid Aide shifts on calendar</span>
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="resetToSampleDemo()" class="px-3 py-2 rounded-xl bg-cream-100 text-xs font-bold">Reset Defaults</button>
+          <button type="button" onclick="closeModal('setup-modal')" class="flex-1 py-2 rounded-xl bg-cream-100 text-xs font-bold">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'carecircle_state_v2';
+    const TODAY = new Date();
+    let calendarCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+    let calendarFilter = 'all';
+    let selectedDateKey = fmtKey(TODAY);
+
+    function fmtKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseKey(k) {
+      const [y, m, d] = k.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function fmtTime(t) {
+      if (!t || !t.includes(':')) return '';
+      let [h, m] = t.split(':').map(Number);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, '0')} ${ap}`;
+    }
+
+    function createDefaultState() {
+      return {
+        circleName: 'Dad / Papa Care Circle',
+        primaryCaregiver: 'Mom / Nana',
+        careWindow: '3:30 PM – 6:30 PM',
+        showAideShifts: false,
+        members: [
+          { id: 'm1', name: 'Todd', role: 'Family Care Helper' },
+          { id: 'm2', name: 'Sister', role: 'Family Care Helper' },
+          { id: 'm3', name: 'Mom / Nana', role: 'Primary Caregiver' }
+        ],
+        medications: [
+          { id: 'med-1', name: 'Dose 1', time: '8:00 AM', taken: false, takenAt: null },
+          { id: 'med-2', name: 'Dose 2', time: '4:00 PM', taken: false, takenAt: null },
+          { id: 'med-3', name: 'Dose 3', time: '7:30 PM', taken: false, takenAt: null }
+        ],
+        schedule: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day, idx) => ({
+          day,
+          short: day.slice(0, 3),
+          slots: [
+            { id: `${idx}-1`, title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: idx === 0 ? 'm1' : null },
+            { id: `${idx}-2`, title: 'VA / Paid Aide Shift', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
+            { id: `${idx}-3`, title: 'Meal Drop-off', type: 'meal', startTime: '17:00', endTime: '17:30', description: '', claimedBy: null }
+          ]
+        })),
+        customCalendarEvents: [],
+        safetyChecklist: [
+          { id: 's1', text: 'Door chimes ON', checked: true },
+          { id: 's2', text: 'GPS tracker verified', checked: true },
+          { id: 's3', text: 'Entryway clear', checked: false }
+        ],
+        playbook: [
+          { id: 'p1', title: 'Redirection Script', content: 'Walk calmly beside him, validate his feeling, and guide toward a snack or activity.' },
+          { id: 'p2', title: 'Care Support Routine', content: 'Turn on lamps, close blinds before dusk, and keep calm music on.' }
+        ],
+        logs: [{ id: 'l1', author: 'Todd', notes: 'Initial Care Support log ready.' }]
+      };
+    }
+
+    let state = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || createDefaultState(); }
+      catch { return createDefaultState(); }
+    })();
+    let activeMemberId = state.members[0]?.id || 'm1';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    window.switchTab = (tab) => {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+    };
+    window.setActiveMember = (id) => { activeMemberId = id; saveState(); };
+    window.setCalendarFilter = (f) => { calendarFilter = f; renderCalendar(); };
+    window.navigateCalendar = (d) => { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + d, 1); renderCalendar(); };
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.toggleMedication = (id) => {
+      const m = state.medications.find(x => x.id === id);
+      if (!m) return;
+      m.taken = !m.taken;
+      m.takenAt = m.taken ? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
+      saveState();
+      showToast(`${m.name} updated`);
+    };
+
+    window.toggleSafetyCheck = (id) => {
+      const s = state.safetyChecklist.find(x => x.id === id);
+      if (s) { s.checked = !s.checked; saveState(); }
+    };
+
+    window.openDayDrawer = (key) => {
+      selectedDateKey = key;
+      document.getElementById('drawer-date-title').textContent = parseKey(key).toDateString();
+      renderDrawer();
+      document.getElementById('day-drawer-modal').classList.remove('hidden');
+    };
+
+    function getEventsForDate(key) {
+      const d = parseKey(key);
+      const mapIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+      const base = (state.schedule[mapIdx]?.slots || [])
+        .filter(slot => state.showAideShifts || slot.type !== 'aide')
+        .map(slot => ({ ...slot, source: 'weekly', dayIndex: mapIdx }));
+      const custom = (state.customCalendarEvents || []).filter(e => e.dateKey === key && (state.showAideShifts || e.type !== 'aide'));
+      return [...base, ...custom];
+    }
+
+    function renderDrawer() {
+      const events = getEventsForDate(selectedDateKey);
+      document.getElementById('drawer-events-list').innerHTML = events.map(ev => {
+        const who = state.members.find(m => m.id === ev.claimedBy)?.name || 'OPEN';
+        return `<div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold">${ev.title} (${fmtTime(ev.startTime)}–${fmtTime(ev.endTime)})</p>
+            ${ev.description ? `<p class="text-[11px] text-slate-600">${ev.description}</p>` : ''}
+            <span class="text-[10px] font-bold text-sage-700">${who}</span>
+          </div>
+          <button onclick="claimSlot('${ev.source}', ${ev.dayIndex ?? -1}, '${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white text-xs font-bold">Claim</button>
+        </div>`;
+      }).join('');
+    }
+
+    window.claimSlot = (source, dayIndex, id) => {
+      if (source === 'weekly') {
+        const slot = state.schedule[dayIndex]?.slots.find(s => s.id === id);
+        if (slot) slot.claimedBy = activeMemberId;
+      }
+      saveState();
+      renderDrawer();
+      showToast('Care Support claimed');
+    };
+
+    window.addCalendarEvent = (e) => {
+      e.preventDefault();
+      state.customCalendarEvents.push({
+        id: 'c-' + Date.now(),
+        dateKey: selectedDateKey,
+        type: document.getElementById('new-cal-type').value,
+        title: document.getElementById('new-cal-title').value.trim(),
+        description: document.getElementById('new-cal-description').value.trim(),
+        startTime: document.getElementById('new-cal-start').value,
+        endTime: document.getElementById('new-cal-end').value,
+        claimedBy: activeMemberId
+      });
+      document.getElementById('new-cal-title').value = '';
+      document.getElementById('new-cal-description').value = '';
+      saveState();
+      renderDrawer();
+    };
+
+    window.openSetupModal = () => {
+      document.getElementById('setup-circle-name').value = state.circleName;
+      document.getElementById('setup-primary-name').value = state.primaryCaregiver;
+      document.getElementById('setup-care-window').value = state.careWindow;
+      document.getElementById('setup-show-aide').checked = !!state.showAideShifts;
+      document.getElementById('setup-modal').classList.remove('hidden');
+    };
+
+    window.saveCircleCustomization = (e) => {
+      e.preventDefault();
+      state.circleName = document.getElementById('setup-circle-name').value.trim();
+      state.primaryCaregiver = document.getElementById('setup-primary-name').value.trim();
+      state.careWindow = document.getElementById('setup-care-window').value.trim();
+      state.showAideShifts = document.getElementById('setup-show-aide').checked;
+      closeModal('setup-modal');
+      saveState();
+    };
+
+    window.resetToSampleDemo = () => {
+      state = createDefaultState();
+      closeModal('setup-modal');
+      saveState();
+    };
+
+    function renderCalendar() {
+      const y = calendarCursor.getFullYear(), m = calendarCursor.getMonth();
+      document.getElementById('calendar-period-title').textContent = calendarCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(y, m, 1).getDay();
+      const start = new Date(y, m, 1 - firstDay);
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const key = fmtKey(d);
+        const events = getEventsForDate(key).filter(ev => calendarFilter === 'all' || ev.type === calendarFilter || (calendarFilter === 'meal' && ev.type === 'errand'));
+        html += `<div onclick="openDayDrawer('${key}')" class="min-h-[90px] p-1.5 border-b border-r border-cream-200 cursor-pointer bg-white hover:bg-sage-50/40">
+          <div class="text-xs font-extrabold mb-1">${d.getDate()}</div>
+          <div class="space-y-1">${events.slice(0, 3).map(ev => `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sage-50 text-slateNavy-900 truncate">${ev.title}${ev.description ? ` · ${ev.description}` : ''}</div>`).join('')}</div>
+        </div>`;
+      }
+      document.getElementById('calendar-grid-wrapper').innerHTML = `<div class="grid grid-cols-7">${html}</div>`;
+    }
+
+    function renderAll() {
+      document.getElementById('header-title').textContent = state.circleName;
+      document.getElementById('sidebar-circle-name').textContent = state.circleName;
+      document.getElementById('sidebar-primary-name').textContent = `Primary: ${state.primaryCaregiver}`;
+      document.getElementById('header-subtitle').textContent = `Primary: ${state.primaryCaregiver} · Care Support: ${state.careWindow}`;
+      document.getElementById('active-member-select').innerHTML = state.members.map(m => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name}</option>`).join('');
+
+      const taken = state.medications.filter(x => x.taken).length;
+      document.getElementById('quick-med-status').textContent = `${taken} of ${state.medications.length} checked off`;
+      document.getElementById('quick-med-pills').innerHTML = state.medications.map(x => `<button onclick="toggleMedication('${x.id}')" class="px-3 py-1 rounded-xl text-xs font-bold border ${x.taken ? 'bg-sage-100 border-sage-300 text-sage-700' : 'bg-cream-50 border-cream-200'}">${x.taken ? '✓ ' : ''}${x.name} (${x.time})</button>`).join('');
+      document.getElementById('medication-list-container').innerHTML = state.medications.map(x => `<label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-cream-200"><input type="checkbox" ${x.taken ? 'checked' : ''} onchange="toggleMedication('${x.id}')" class="w-4 h-4 accent-sage-600" /><span class="text-sm font-bold">${x.name} — ${x.time}${x.takenAt ? ` (at ${x.takenAt})` : ''}</span></label>`).join('');
+
+      document.getElementById('weekly-schedule-grid').innerHTML = state.schedule.map((day, idx) => `
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 space-y-2">
+          <h3 class="font-extrabold text-sm">${day.day}</h3>
+          ${day.slots.filter(s => state.showAideShifts || s.type !== 'aide').map(s => `<div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-xs"><p class="font-bold">${s.title}</p><p class="text-[11px] text-slate-600">${fmtTime(s.startTime)}–${fmtTime(s.endTime)}</p></div>`).join('')}
+        </div>`).join('');
+
+      document.getElementById('safety-checklist-container').innerHTML = state.safetyChecklist.map(s => `<label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-cream-200"><input type="checkbox" ${s.checked ? 'checked' : ''} onchange="toggleSafetyCheck('${s.id}')" class="w-4 h-4 accent-sage-600" /><span class="text-sm font-semibold">${s.text}</span></label>`).join('');
+      document.getElementById('playbook-cards-grid').innerHTML = state.playbook.map(p => `<div class="bg-white rounded-2xl p-4 border border-cream-200"><h3 class="font-extrabold text-sm mb-1">${p.title}</h3><p class="text-xs text-slate-700">${p.content}</p></div>`).join('');
+      document.getElementById('handoff-feed-list').innerHTML = state.logs.map(l => `<div class="p-3 rounded-xl bg-white border border-cream-200 text-xs"><strong>${l.author}:</strong> ${l.notes}</div>`).join('');
+      renderCalendar();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
