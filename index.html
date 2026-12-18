@@ -12,178 +12,811 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
           colors: {
-            slateNavy: { 50: '#f3f6f9', 100: '#e4ebf2', 700: '#274463', 800: '#1d344d', 900: '#142538' },
-            sage: { 50: '#f3f7f4', 100: '#e2ede5', 200: '#c5dbcc', 600: '#3f7356', 700: '#315b44' },
-            cream: { 50: '#fcfbf8', 100: '#f6f3ec', 200: '#ebe5d8' },
-            coral: { 50: '#fff4f2', 100: '#ffe4df', 600: '#d94832', 700: '#b83723' },
-            amberWarm: { 50: '#fffbeb', 100: '#fef3c7', 600: '#d97706', 700: '#b45309' }
+            slateNavy: {
+              50: '#f3f6f9',
+              100: '#e4ebf2',
+              700: '#274463',
+              800: '#1d344d',
+              900: '#142538',
+            },
+            sage: {
+              50: '#f3f7f4',
+              100: '#e2ede5',
+              200: '#c5dbcc',
+              600: '#3f7356',
+              700: '#315b44',
+            },
+            cream: {
+              50: '#fcfbf8',
+              100: '#f6f3ec',
+              200: '#ebe5d8',
+            },
+            coral: {
+              50: '#fff4f2',
+              100: '#ffe4df',
+              600: '#d94832',
+              700: '#b83723',
+            },
+            amberWarm: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              600: '#d97706',
+              700: '#b45309',
+            }
           }
         }
       }
     };
   </script>
   <style>
-    body { background-color: #fcfbf8; color: #142538; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #fcfbf8;
+      color: #142538;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view { animation: fadeSlideUp 0.2s ease-out; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row antialiased">
-  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slateNavy-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium">
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-sage-200 selection:text-slateNavy-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slateNavy-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slateNavy-700 flex items-center gap-3 text-sm font-medium transition-all">
+    <span id="toast-icon" class="w-6 h-6 rounded-full bg-sage-600 flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </span>
     <span id="toast-message">Action completed</span>
   </div>
 
+  <!-- Desktop Left Sidebar -->
   <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-slateNavy-900 text-white border-r border-slateNavy-800 z-30">
     <div class="p-6 border-b border-slateNavy-800">
-      <span class="text-xl font-extrabold block">CareCircle</span>
-      <p id="sidebar-circle-name" class="font-bold text-sm text-sage-200 mt-3 truncate">Dad / Papa Care Circle</p>
-      <p id="sidebar-primary-name" class="text-xs text-slate-300 mt-0.5 truncate">Primary: Mom / Nana</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sage-600 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight block leading-none">CareCircle</span>
+          <span class="text-xs text-slate-300 font-medium mt-1 block">Family Care &amp; Safety Hub</span>
+        </div>
+      </div>
+
+      <!-- Active Circle Badge -->
+      <div class="mt-5 p-3 rounded-xl bg-slateNavy-800/90 border border-slateNavy-700">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-wider font-semibold text-sage-200">Active Care Circle</span>
+          <span id="sync-badge" class="inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Saved Locally
+          </span>
+        </div>
+        <p id="sidebar-circle-name" class="font-bold text-sm text-white mt-1 truncate">Dad / Papa Care Circle</p>
+        <p id="sidebar-primary-name" class="text-xs text-slate-300 mt-0.5 truncate">Primary: Mom / Nana</p>
+      </div>
     </div>
-    <nav class="flex-1 p-4 space-y-1.5">
-      <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm bg-sage-600 text-white">Care Calendar</button>
-      <button onclick="switchTab('schedule')" data-nav="schedule" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Weekly Care Support &amp; Roster</button>
-      <button onclick="switchTab('meds')" data-nav="meds" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Medication Check-Off</button>
-      <button onclick="switchTab('safety')" data-nav="safety" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Door &amp; Home Safety</button>
-      <button onclick="switchTab('playbook')" data-nav="playbook" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Care Playbook</button>
-      <button onclick="switchTab('logs')" data-nav="logs" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800">Handoff Log</button>
+
+    <nav class="flex-1 p-4 space-y-1.5" aria-label="Primary Navigation">
+      <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors bg-sage-600 text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Care Calendar</span>
+      </button>
+      <button onclick="switchTab('schedule')" data-nav="schedule" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Weekly Care Support &amp; Roster</span>
+      </button>
+      <button onclick="switchTab('meds')" data-nav="meds" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Medication Check-Off</span>
+      </button>
+      <button onclick="switchTab('safety')" data-nav="safety" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span>Door &amp; Home Safety</span>
+      </button>
+      <button onclick="switchTab('playbook')" data-nav="playbook" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Daily Care Playbook</span>
+      </button>
+      <button onclick="switchTab('logs')" data-nav="logs" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        <span>Handoff Log</span>
+      </button>
     </nav>
-    <div class="p-4 border-t border-slateNavy-800 space-y-2">
-      <button onclick="openSetupModal()" class="w-full py-2.5 px-4 rounded-xl bg-slateNavy-800 text-slate-200 font-semibold text-xs border border-slateNavy-700">Customize Care Circle</button>
+
+    <div class="p-4 border-t border-slateNavy-800 space-y-2.5">
+      <button onclick="openSilverAlertModal()" class="w-full py-3 px-4 rounded-xl bg-coral-600 hover:bg-coral-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-colors">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Silver Alert / Missing</span>
+      </button>
+      <button onclick="openSetupModal()" class="w-full py-2.5 px-4 rounded-xl bg-slateNavy-800 hover:bg-slateNavy-700 text-slate-200 font-medium text-xs flex items-center justify-center gap-2 border border-slateNavy-700 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Customize Care Circle</span>
+      </button>
     </div>
   </aside>
 
-  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-16">
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-cream-200 px-4 sm:px-6 py-3.5">
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-10">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-cream-200 px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 id="header-title" class="text-lg sm:text-xl font-extrabold text-slateNavy-900">Dad / Papa Care Circle</h1>
-          <p id="header-subtitle" class="text-xs text-slate-600">Primary: Mom / Nana</p>
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-sage-600 flex items-center justify-center text-white font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-title" class="text-lg sm:text-xl font-extrabold text-slateNavy-900 tracking-tight">Dad / Papa Care Circle</h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">Daily Care Active</span>
+            </div>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-slate-600">Primary: <strong class="text-slateNavy-800">Mom / Nana</strong></p>
+          </div>
         </div>
+
         <div class="flex items-center gap-2">
-          <select id="active-member-select" onchange="setActiveMember(this.value)" class="bg-cream-100 border border-cream-200 rounded-xl px-2.5 py-1.5 text-xs font-bold"></select>
-          <button onclick="openSetupModal()" class="py-2 px-3 rounded-xl bg-sage-600 text-white font-bold text-xs">Settings</button>
+          <div class="flex items-center gap-1.5 bg-cream-100 border border-cream-200 rounded-xl px-2.5 py-1.5">
+            <span class="text-xs text-slate-500 font-medium hidden sm:inline">Acting as:</span>
+            <select id="active-member-select" onchange="setActiveMember(this.value)" aria-label="Select active caregiver" class="bg-transparent text-xs sm:text-sm font-bold text-slateNavy-900 focus:outline-none cursor-pointer">
+            </select>
+          </div>
+
+          <button onclick="openAddMemberModal()" title="Add Family Helper" class="py-2 px-3 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 font-bold text-xs flex items-center gap-1">
+            <span>+ Add Help</span>
+          </button>
+
+          <button onclick="openSetupModal()" title="Customize Care Circle" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 border border-cream-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+
+          <button onclick="openSilverAlertModal()" class="lg:hidden py-2 px-3 rounded-xl bg-coral-600 hover:bg-coral-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>Alert</span>
+          </button>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 space-y-6">
-      <div class="bg-white rounded-2xl p-4 border border-cream-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-extrabold">Medication Check-Off</h2>
-          <p id="quick-med-status" class="text-xs text-slate-500">0 of 0 checked off</p>
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+      <!-- Quick Medication Check-Off Banner -->
+      <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-slateNavy-900">Today's Medication Check-Off</h2>
+            <p id="quick-med-status" class="text-xs text-slate-500">0 of 0 doses checked off today</p>
+          </div>
         </div>
-        <div id="quick-med-pills" class="flex flex-wrap gap-2"></div>
+        <div id="quick-med-pills" class="flex flex-wrap items-center gap-2"></div>
       </div>
 
-      <section id="view-calendar" class="view-section space-y-4">
-        <div class="bg-white rounded-2xl p-4 border border-cream-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button onclick="navigateCalendar(-1)" class="px-3 py-1.5 rounded-xl bg-cream-100 font-bold text-xs">Prev</button>
-            <h2 id="calendar-period-title" class="text-base font-extrabold min-w-[180px] text-center">December 2026</h2>
-            <button onclick="navigateCalendar(1)" class="px-3 py-1.5 rounded-xl bg-cream-100 font-bold text-xs">Next</button>
+      <!-- VIEW 0: INTERACTIVE CARE COVERAGE CALENDAR -->
+      <section id="view-calendar" class="view-section animate-view space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-cream-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="navigateCalendar(-1)" aria-label="Previous period" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-900 border border-cream-200 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <h2 id="calendar-period-title" class="text-base sm:text-xl font-extrabold text-slateNavy-900 min-w-[165px] sm:min-w-[210px] text-center">December 2026</h2>
+              <button onclick="navigateCalendar(1)" aria-label="Next period" class="p-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-900 border border-cream-200 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button onclick="jumpToToday()" class="ml-1 px-3 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-xs border border-cream-200 transition-colors">
+                Today
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-cream-100 p-1 border border-cream-200">
+                <button onclick="setCalendarMode('month')" id="cal-mode-month" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slateNavy-900 text-white transition-colors">Month Grid</button>
+                <button onclick="setCalendarMode('week')" id="cal-mode-week" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slateNavy-900 transition-colors">Week View</button>
+              </div>
+              <button onclick="openDayDrawer(selectedDateKey)" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Add Care Support</span>
+              </button>
+              <button onclick="exportCalendarICS()" title="Download .ics file for Apple/Google/Outlook Calendar" class="px-3 py-2 rounded-xl bg-slateNavy-800 hover:bg-slateNavy-900 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span class="hidden sm:inline">Export .ICS</span>
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="setCalendarFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slateNavy-900 text-white">All</button>
-            <button onclick="setCalendarFilter('care')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100">Care Support</button>
-            <button onclick="setCalendarFilter('meal')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100">Meals &amp; Errands</button>
-            <button onclick="openDayDrawer(selectedDateKey)" class="px-3.5 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">+ Add Entry</button>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-cream-200">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+              <button onclick="setCalendarFilter('all')" data-cal-filter="all" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slateNavy-900 text-white shrink-0">All Care</button>
+              <button onclick="setCalendarFilter('care')" data-cal-filter="care" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100 text-slate-700 hover:bg-cream-200 shrink-0">Care Support</button>
+              <button id="filter-aide-btn" onclick="setCalendarFilter('aide')" data-cal-filter="aide" class="cal-filter-btn hidden px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100 text-slate-700 hover:bg-cream-200 shrink-0">VA / Paid Aide</button>
+              <button onclick="setCalendarFilter('meal')" data-cal-filter="meal" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100 text-slate-700 hover:bg-cream-200 shrink-0">Meals &amp; Errands</button>
+              <button onclick="setCalendarFilter('open')" data-cal-filter="open" class="cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-coral-50 text-coral-700 border border-coral-200 hover:bg-coral-100 shrink-0">Open Gaps Only</button>
+            </div>
+            <div id="calendar-member-legend" class="flex flex-wrap items-center gap-2 text-[11px]"></div>
           </div>
         </div>
-        <div id="calendar-grid-wrapper" class="bg-white rounded-2xl border border-cream-200 overflow-hidden"></div>
+
+        <div id="calendar-grid-wrapper" class="bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden"></div>
+
+        <div class="bg-slateNavy-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm">
+            <span class="font-bold text-sage-200">Tip:</span> Tap any calendar date to claim Care Support, add a description (e.g., menu dish or grocery list), or copy the day's care summary.
+          </div>
+          <button onclick="copySundayGroupText()" class="py-2 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shrink-0 transition-colors">
+            Copy Weekly Group Text
+          </button>
+        </div>
       </section>
 
-      <section id="view-schedule" class="view-section hidden space-y-4">
-        <div id="weekly-schedule-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <!-- VIEW 1: CAREGIVER ROSTER & WEEKLY CARE SUPPORT -->
+      <section id="view-schedule" class="view-section hidden animate-view space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slateNavy-900">Care Team Roster</h2>
+              <p class="text-xs text-slate-500">Select a caregiver below to claim Care Support slots or add additional helpers.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <span id="coverage-percent" class="text-sm font-extrabold text-sage-700">0%</span>
+                <span id="coverage-fraction" class="text-xs text-slate-500 block">0/0 Slots</span>
+              </div>
+              <button onclick="openAddMemberModal()" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shadow-sm">
+                + Add Helper
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+            <div id="coverage-bar" class="h-full bg-sage-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="member-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slateNavy-900">Weekly Care Support, Meals &amp; Errands</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberWarm-50 border border-amber-200 text-amberWarm-700 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-amberWarm-600"></span> Care Support (<span id="care-window-label">3:30 PM – 6:30 PM</span>)
+              </span>
+              <span id="legend-aide-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-sky-600"></span> VA / Paid Aide
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-200 text-sage-700 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-sage-600"></span> Meals / Errands
+              </span>
+            </div>
+          </div>
+
+          <div id="weekly-schedule-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
       </section>
 
-      <section id="view-meds" class="view-section hidden space-y-4">
-        <div id="medication-list-container" class="space-y-2.5"></div>
+      <!-- VIEW 2: MEDICATION CHECK-OFF TRACKER -->
+      <section id="view-meds" class="view-section hidden animate-view space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm lg:col-span-1 space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slateNavy-900">Add Scheduled Medication</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Add daily prescriptions or supplements so every caregiver can check them off.</p>
+            </div>
+            <form onsubmit="addMedication(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Medication Name &amp; Dose</label>
+                <input id="new-med-name" type="text" required placeholder="e.g., Donepezil 10mg or Daily Vitamin" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2.5 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Scheduled Time</label>
+                <input id="new-med-time" type="text" required placeholder="e.g., 8:00 AM with Breakfast" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2.5 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Instructions / Notes</label>
+                <input id="new-med-notes" type="text" placeholder="e.g., Give with full glass of water" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2.5 text-sm font-medium" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm transition-colors">
+                + Add Medication
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm lg:col-span-2 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-slateNavy-900">Daily Medication Check-Off Log</h2>
+                <p class="text-xs text-slate-500">Checking a box records who gave the dose and the exact time.</p>
+              </div>
+              <button onclick="resetMedications()" class="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-xs border border-cream-200">
+                Reset for New Day
+              </button>
+            </div>
+            <div id="medication-list-container" class="space-y-3"></div>
+          </div>
+        </div>
       </section>
 
-      <section id="view-safety" class="view-section hidden space-y-4">
-        <div id="safety-checklist-container" class="space-y-2.5"></div>
+      <!-- VIEW 3: DOOR & HOME SAFETY COMMAND CENTER -->
+      <section id="view-safety" class="view-section hidden animate-view space-y-6">
+        <div class="bg-coral-50 border-2 border-coral-600/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-coral-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-coral-700">Missing Person Emergency Protocol</h2>
+              <p class="text-xs sm:text-sm text-slateNavy-800 mt-0.5">If Dad leaves unattended, <strong>call 911 immediately</strong>—do not wait 15 minutes to search first. Launch the Silver Alert card to broadcast his photo, outfit, and GPS tracker details.</p>
+            </div>
+          </div>
+          <button onclick="openSilverAlertModal()" class="py-3 px-5 rounded-xl bg-coral-600 hover:bg-coral-700 text-white font-extrabold text-sm shrink-0 shadow-sm transition-colors">
+            Open Silver Alert Card
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-slateNavy-900">Arrival &amp; Departure Safety Check</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Required verification every time helpers arrive or hand back to Mom.</p>
+              </div>
+              <button onclick="resetSafetyChecklist()" class="text-xs font-semibold text-slateNavy-700 hover:underline">Reset Checks</button>
+            </div>
+
+            <div id="safety-checklist-container" class="space-y-2.5"></div>
+
+            <div class="pt-2 border-t border-cream-200 flex items-center justify-between text-xs text-slate-500">
+              <span id="safety-check-status" class="font-semibold text-sage-700">0 of 5 verified</span>
+              <span>Auto-saved for all helpers</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slateNavy-900">Home Safety Hardware Readiness</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Track installation and monthly battery readiness across all exterior exits.</p>
+            </div>
+
+            <div id="hardware-list-container" class="space-y-3"></div>
+          </div>
+        </div>
       </section>
 
-      <section id="view-playbook" class="view-section hidden space-y-4">
+      <!-- VIEW 4: DAILY CARE PLAYBOOK -->
+      <section id="view-playbook" class="view-section hidden animate-view space-y-6">
+        <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slateNavy-900">Daily Care &amp; Comfort Playbook</h2>
+            <p class="text-xs sm:text-sm text-slate-600">High-contrast quick-reference cards so every family member responds consistently and keeps Dad calm.</p>
+          </div>
+          <button onclick="copyPlaybookText()" class="py-2.5 px-4 rounded-xl bg-slateNavy-900 hover:bg-slateNavy-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shrink-0 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>Copy Fridge / Chat Cheat Sheet</span>
+          </button>
+        </div>
+
         <div id="playbook-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <section id="view-logs" class="view-section hidden space-y-4">
-        <div id="handoff-feed-list" class="space-y-2.5"></div>
+      <!-- VIEW 5: CARE HANDOFF & COMFORT TRENDS LOG -->
+      <section id="view-logs" class="view-section hidden animate-view space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slateNavy-900">Restlessness Trend (1–5 Scale)</h2>
+              <p class="text-xs text-slate-500">Spot trigger patterns across the week and share clean summaries with Dad’s care team.</p>
+            </div>
+            <button onclick="copyDoctorSummary()" class="py-2 px-3.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 font-bold text-xs border border-sage-200 transition-colors">
+              Copy Doctor Summary
+            </button>
+          </div>
+
+          <div id="agitation-chart" class="grid grid-cols-7 gap-2 sm:gap-4 items-end h-40 pt-6 pb-2 px-2 bg-cream-50 rounded-xl border border-cream-200"></div>
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 px-1">
+            <span>1 = Calm &amp; Settled</span>
+            <span>3 = Restless / Pacing</span>
+            <span>5 = High Restlessness</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm lg:col-span-1">
+            <h3 class="text-base font-extrabold text-slateNavy-900 mb-1">Log Handoff Note</h3>
+            <p class="text-xs text-slate-500 mb-4">Takes 20 seconds at the end of your visit so Mom and the next helper stay informed.</p>
+
+            <form id="handoff-form" onsubmit="submitHandoffLog(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Day</label>
+                <select id="log-day" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2.5 text-sm font-medium">
+                  <option value="Mon">Monday Care Support</option>
+                  <option value="Tue">Tuesday Care Support</option>
+                  <option value="Wed">Wednesday Care Support</option>
+                  <option value="Thu">Thursday Care Support</option>
+                  <option value="Fri" selected>Friday Care Support</option>
+                  <option value="Sat">Saturday Care Support</option>
+                  <option value="Sun">Sunday Care Support</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Restlessness Level (1–5)</label>
+                <div class="grid grid-cols-5 gap-1.5" id="agitation-selector">
+                  <button type="button" onclick="selectAgitation(1)" data-level="1" class="agit-btn py-2 rounded-xl border border-cream-200 text-xs font-bold bg-cream-50">1<span class="block text-[10px] font-normal">Calm</span></button>
+                  <button type="button" onclick="selectAgitation(2)" data-level="2" class="agit-btn py-2 rounded-xl border border-slateNavy-900 bg-slateNavy-900 text-white text-xs font-bold">2<span class="block text-[10px] font-normal">Mild</span></button>
+                  <button type="button" onclick="selectAgitation(3)" data-level="3" class="agit-btn py-2 rounded-xl border border-cream-200 text-xs font-bold bg-cream-50">3<span class="block text-[10px] font-normal">Pacing</span></button>
+                  <button type="button" onclick="selectAgitation(4)" data-level="4" class="agit-btn py-2 rounded-xl border border-cream-200 text-xs font-bold bg-cream-50">4<span class="block text-[10px] font-normal">Tense</span></button>
+                  <button type="button" onclick="selectAgitation(5)" data-level="5" class="agit-btn py-2 rounded-xl border border-cream-200 text-xs font-bold bg-cream-50">5<span class="block text-[10px] font-normal">High</span></button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-cream-200 bg-cream-50 cursor-pointer text-xs font-semibold text-slateNavy-800">
+                  <input type="checkbox" id="log-hydrated" checked class="w-4 h-4 accent-sage-600 rounded" />
+                  <span>Ate / Hydrated</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-cream-200 bg-cream-50 cursor-pointer text-xs font-semibold text-slateNavy-800">
+                  <input type="checkbox" id="log-bathroom" checked class="w-4 h-4 accent-sage-600 rounded" />
+                  <span>Bathroom Prompt</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slateNavy-800 mb-1">Handoff Notes for Mom &amp; Next Helper</label>
+                <textarea id="log-notes" rows="3" required placeholder="e.g., Closed blinds at 3:30 PM, listened to 50s music, took meds and ate full dinner." class="w-full rounded-xl border border-cream-200 bg-cream-50 p-3 text-sm"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm shadow-sm transition-colors">
+                Save Handoff Note
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slateNavy-900">Recent Handoff Notes</h3>
+              <span id="log-count-badge" class="text-xs font-semibold text-slate-500">0 entries</span>
+            </div>
+            <div id="handoff-feed-list" class="space-y-3"></div>
+          </div>
+        </div>
       </section>
+
     </main>
   </div>
 
-  <div id="day-drawer-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
-      <div class="bg-slateNavy-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 id="drawer-date-title" class="text-lg font-extrabold">Date</h3>
-        <button onclick="closeModal('day-drawer-modal')" class="px-3 py-1 rounded-lg bg-slateNavy-800 text-xs font-bold">Close</button>
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-cream-200 px-1 py-1.5 flex justify-around items-center shadow-lg" aria-label="Mobile Navigation">
+    <button onclick="switchTab('calendar')" data-nav="calendar" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-sage-700 font-bold text-[10px] bg-sage-50">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button onclick="switchTab('schedule')" data-nav="schedule" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Support</span>
+    </button>
+    <button onclick="switchTab('meds')" data-nav="meds" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Meds</span>
+    </button>
+    <button onclick="switchTab('safety')" data-nav="safety" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      <span>Safety</span>
+    </button>
+    <button onclick="switchTab('playbook')" data-nav="playbook" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span>Playbook</span>
+    </button>
+    <button onclick="switchTab('logs')" data-nav="logs" class="mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      <span>Log</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 0: INTERACTIVE DAY DETAIL & EVENT EDITOR -->
+  <div id="day-drawer-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-cream-200 max-h-[90vh] flex flex-col">
+      <div class="bg-slateNavy-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <span id="drawer-day-badge" class="text-[11px] font-bold uppercase tracking-wider text-sage-200">Care Schedule</span>
+          <h3 id="drawer-date-title" class="text-lg font-extrabold leading-tight mt-0.5">Date</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyDaySummaryText()" class="px-3 py-1.5 rounded-xl bg-slateNavy-800 hover:bg-slateNavy-700 text-xs font-bold text-slate-200 border border-slateNavy-700">
+            Copy Day Text
+          </button>
+          <button onclick="closeModal('day-drawer-modal')" class="p-1.5 rounded-xl bg-slateNavy-800 hover:bg-slateNavy-700 text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-        <div id="drawer-events-list" class="space-y-2.5"></div>
+
+      <div class="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Scheduled Care Support, Meals &amp; Errands</h4>
+            <span id="drawer-coverage-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700">0/0 Covered</span>
+          </div>
+          <div id="drawer-events-list" class="space-y-2.5"></div>
+        </div>
+
         <form onsubmit="addCalendarEvent(event)" class="pt-4 border-t border-cream-200 space-y-3">
-          <div class="grid grid-cols-2 gap-2.5">
-            <select id="new-cal-type" class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold">
-              <option value="care">Care Support</option>
-              <option value="meal">Meal Drop-off</option>
-              <option value="errand">Errand</option>
-            </select>
-            <input id="new-cal-title" type="text" required placeholder="Title" class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slateNavy-900">+ Add Care Support, Meal, or Errand</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Category</label>
+              <select id="new-cal-type" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900">
+                <option value="meal">Drop &amp; Go Meal / Grocery</option>
+                <option value="errand">Errand / Household Task</option>
+                <option value="care">Care Support</option>
+                <option value="safety">Home Safety / Battery Swap</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Assign Caregiver</label>
+              <select id="new-cal-assignee" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900"></select>
+            </div>
           </div>
-          <input id="new-cal-description" type="text" placeholder="Description (e.g., menu dish to avoid repeats)" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
-          <div class="grid grid-cols-2 gap-2.5">
-            <input id="new-cal-start" type="time" value="15:30" required class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
-            <input id="new-cal-end" type="time" value="18:30" required class="rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs" />
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Title</label>
+            <input id="new-cal-title" type="text" required placeholder="e.g., Dinner Drop-off or Pharmacy & Grocery Run" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-600 text-white font-bold text-xs">Add to Date</button>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Description / Menu / Errand Details (Visible to Everyone)</label>
+            <input id="new-cal-description" type="text" placeholder="e.g., Chicken noodle soup & rolls (no tuna!) or Walgreens Rx + milk/bananas" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Start Time</label>
+              <input id="new-cal-start" type="time" value="17:00" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">End Time</label>
+              <input id="new-cal-end" type="time" value="17:30" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+            Add to This Date
+          </button>
         </form>
       </div>
     </div>
   </div>
 
-  <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <h3 class="text-lg font-extrabold">Customize Care Circle</h3>
-      <form onsubmit="saveCircleCustomization(event)" class="space-y-3 text-sm">
-        <input id="setup-circle-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
-        <input id="setup-primary-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
-        <input id="setup-care-window" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
-        <label class="flex items-center gap-2 text-xs font-bold">
-          <input id="setup-show-aide" type="checkbox" class="w-4 h-4 accent-sage-600" />
-          <span>Show VA / Paid Aide shifts on calendar</span>
-        </label>
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="resetToSampleDemo()" class="px-3 py-2 rounded-xl bg-cream-100 text-xs font-bold">Reset Defaults</button>
-          <button type="button" onclick="closeModal('setup-modal')" class="flex-1 py-2 rounded-xl bg-cream-100 text-xs font-bold">Cancel</button>
-          <button type="submit" class="flex-1 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold">Save</button>
+  <!-- MODAL 1: CLAIM / EDIT CARE SUPPORT, MEAL, ERRAND & DESCRIPTION -->
+  <div id="claim-time-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full">Claim &amp; Add Details</span>
+          <h3 id="claim-modal-title" class="text-base font-extrabold text-slateNavy-900 mt-1">Edit Slot</h3>
+        </div>
+        <button onclick="closeModal('claim-time-modal')" class="p-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="confirmShiftClaimWithTime(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Caregiver / Helper Covering</label>
+          <select id="claim-member-select" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Description / Meal Menu / Errand Note</label>
+          <textarea id="claim-description" rows="2" placeholder="e.g., Bringing roast chicken & mashed potatoes (so nobody else makes tuna casserole!)" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2 text-sm font-medium text-slateNavy-900"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Start Time</label>
+            <input id="claim-start-time" type="time" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">End Time</label>
+            <input id="claim-end-time" type="time" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeModal('claim-time-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-sm">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">Save Details</button>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'carecircle_state_v2';
-    const TODAY = new Date();
-    let calendarCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
-    let calendarFilter = 'all';
-    let selectedDateKey = fmtKey(TODAY);
+  <!-- MODAL 2: EMERGENCY MISSING PERSON / SILVER ALERT CARD -->
+  <div id="silver-alert-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-coral-600/30 my-auto">
+      <div class="bg-coral-600 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg leading-tight">Emergency Silver Alert Card</h3>
+            <p class="text-xs text-coral-100">Immediate missing-person response &amp; family blast</p>
+          </div>
+        </div>
+        <button onclick="closeModal('silver-alert-modal')" class="p-1.5 rounded-xl bg-coral-700 hover:bg-coral-800 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-    function fmtKey(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function parseKey(k) {
-      const [y, m, d] = k.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-    function fmtTime(t) {
-      if (!t || !t.includes(':')) return '';
-      let [h, m] = t.split(':').map(Number);
-      const ap = h >= 12 ? 'PM' : 'AM';
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <a href="tel:911" class="w-full py-3.5 px-4 rounded-2xl bg-coral-600 hover:bg-coral-700 text-white font-extrabold text-base flex items-center justify-center gap-2.5 shadow-md transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span>Tap to Call 911 Immediately</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Full Name &amp; Age</label>
+            <input id="alert-name" type="text" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold text-slateNavy-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Height / Weight / Build</label>
+            <input id="alert-vitals" type="text" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold text-slateNavy-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Hair &amp; Eye Color</label>
+            <input id="alert-features" type="text" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold text-slateNavy-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">GPS Tracker Location</label>
+            <input id="alert-tracker" type="text" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold text-slateNavy-900" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Last Seen Wearing (Update Daily)</label>
+          <input id="alert-outfit" type="text" class="w-full rounded-xl border border-amber-300 bg-amberWarm-50 px-3 py-2.5 text-sm font-semibold text-slateNavy-900" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Home Address &amp; Likely Walking Direction</label>
+          <input id="alert-address" type="text" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm font-medium text-slateNavy-900" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button onclick="saveSilverAlertDetails()" class="flex-1 py-3 px-4 rounded-xl bg-slateNavy-800 hover:bg-slateNavy-900 text-white font-bold text-sm transition-colors">
+            Save Profile Updates
+          </button>
+          <button onclick="copyEmergencyBlastText()" class="flex-1 py-3 px-4 rounded-xl bg-coral-600 hover:bg-coral-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+            <span>Copy Emergency Alert Text</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD HELPER -->
+  <div id="add-member-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slateNavy-900">Add Caregiver / Helper</h3>
+        <button onclick="closeModal('add-member-modal')" class="p-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="addFamilyMember(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Helper Name</label>
+          <input id="new-member-name" type="text" required placeholder="e.g., Aunt Sarah or Neighbor Sam" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-medium" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Care Role</label>
+          <select id="new-member-role" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-medium">
+            <option value="Care Support Helper">Care Support Helper</option>
+            <option value="Remote Operations Lead">Remote Operations Lead</option>
+            <option value="Primary Caregiver">Primary Caregiver</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Badge Color</label>
+          <select id="new-member-color" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-medium">
+            <option value="bg-sage-100 text-sage-700 border-sage-200|bg-emerald-600">Sage Green</option>
+            <option value="bg-sky-100 text-sky-800 border-sky-200|bg-sky-600">Sky Blue</option>
+            <option value="bg-amber-100 text-amber-800 border-amber-200|bg-amber-500">Warm Amber</option>
+            <option value="bg-purple-100 text-purple-800 border-purple-200|bg-purple-600">Soft Plum</option>
+            <option value="bg-rose-100 text-rose-800 border-rose-200|bg-rose-600">Warm Rose</option>
+          </select>
+        </div>
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeModal('add-member-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-sm">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">Add to Circle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CUSTOMIZE CIRCLE (WITH SHOW/HIDE VA AIDE TOGGLE) -->
+  <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 space-y-5 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-0.5 rounded-full">CareCircle Setup</span>
+          <h3 class="text-lg font-extrabold text-slateNavy-900 mt-1">Customize Care Circle</h3>
+        </div>
+        <button onclick="closeModal('setup-modal')" class="p-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveCircleCustomization(event)" class="space-y-3.5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Care Circle Title</label>
+            <input id="setup-circle-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Primary Caregiver Name</label>
+            <input id="setup-primary-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Default Care Support Window</label>
+            <input id="setup-care-window" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Emergency Contact Phone</label>
+            <input id="setup-emergency-phone" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream-50 border border-cream-200 cursor-pointer">
+          <input id="setup-show-aide" type="checkbox" class="w-4 h-4 accent-sage-600 rounded" />
+          <span class="text-xs font-bold text-slateNavy-800">Show VA / Paid Aide on calendar &amp; weekly view</span>
+        </label>
+
+        <div class="pt-2 flex flex-wrap gap-2.5 justify-between border-t border-cream-200">
+          <button type="button" onclick="resetToSampleDemo()" class="py-2.5 px-3.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-xs">
+            Reset Default Sample Circle
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('setup-modal')" class="py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-xs">Cancel</button>
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs">Apply to Circle</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC (LOCALSTORAGE + OPTIONAL FIREBASE) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const LOCAL_STORAGE_KEY = 'carecircle_state_v2';
+
+    function formatTime12h(time24) {
+      if (!time24 || !time24.includes(':')) return time24 || '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
-      return `${h}:${String(m).padStart(2, '0')} ${ap}`;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatTimeRange(start24, end24) {
+      if (!start24 && !end24) return 'Flexible';
+      if (start24 && end24) return `${formatTime12h(start24)} – ${formatTime12h(end24)}`;
+      return formatTime12h(start24 || end24);
     }
 
     function createDefaultState() {
@@ -191,207 +824,1499 @@
         circleName: 'Dad / Papa Care Circle',
         primaryCaregiver: 'Mom / Nana',
         careWindow: '3:30 PM – 6:30 PM',
+        emergencyPhone: '(555) 234-5678',
         showAideShifts: false,
         members: [
-          { id: 'm1', name: 'Todd', role: 'Family Care Helper' },
-          { id: 'm2', name: 'Sister', role: 'Family Care Helper' },
-          { id: 'm3', name: 'Mom / Nana', role: 'Primary Caregiver' }
+          { id: 'm1', name: 'Todd', role: 'Care Support Helper', dot: 'bg-emerald-600', badge: 'bg-sage-100 text-sage-700 border-sage-200' },
+          { id: 'm2', name: 'Sister', role: 'Care Support Helper', dot: 'bg-sky-600', badge: 'bg-sky-100 text-sky-800 border-sky-200' },
+          { id: 'm4', name: 'Local Helper 3', role: 'Care Support Helper', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+          { id: 'm5', name: 'Local Helper 4', role: 'Care Support Helper', dot: 'bg-purple-600', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
+          { id: 'm6', name: 'Brother (GA)', role: 'Remote Operations Lead', dot: 'bg-slate-700', badge: 'bg-slateNavy-100 text-slateNavy-800 border-slate-300' },
+          { id: 'm0', name: 'Mom / Nana', role: 'Primary Caregiver', dot: 'bg-teal-600', badge: 'bg-teal-50 text-teal-800 border-teal-200' }
         ],
         medications: [
-          { id: 'med-1', name: 'Dose 1', time: '8:00 AM', taken: false, takenAt: null },
-          { id: 'med-2', name: 'Dose 2', time: '4:00 PM', taken: false, takenAt: null },
-          { id: 'med-3', name: 'Dose 3', time: '7:30 PM', taken: false, takenAt: null }
+          { id: 'med-1', name: 'Blood Pressure & Aspirin', time: '8:00 AM', notes: 'Give with food and water', taken: true, takenBy: 'Mom / Nana', takenAt: '8:05 AM' },
+          { id: 'med-2', name: 'Memory Support Dose', time: '4:00 PM', notes: 'Give with snack', taken: false, takenBy: null, takenAt: null },
+          { id: 'med-3', name: 'Cholesterol & Multivitamin', time: '7:30 PM', notes: 'After dinner', taken: false, takenBy: null, takenAt: null }
         ],
-        schedule: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day, idx) => ({
-          day,
-          short: day.slice(0, 3),
-          slots: [
-            { id: `${idx}-1`, title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: idx === 0 ? 'm1' : null },
-            { id: `${idx}-2`, title: 'VA / Paid Aide Shift', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
-            { id: `${idx}-3`, title: 'Meal Drop-off', type: 'meal', startTime: '17:00', endTime: '17:30', description: '', claimedBy: null }
-          ]
-        })),
+        schedule: [
+          {
+            day: 'Monday',
+            short: 'Mon',
+            slots: [
+              { id: 'mon-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: 'Snack, photo album & calm music', claimedBy: 'm1' },
+              { id: 'mon-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: 'Daily care & light tidy', claimedBy: null },
+              { id: 'mon-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Tuna noodle casserole & green beans (enough for 2 nights)', claimedBy: 'm6' }
+            ]
+          },
+          {
+            day: 'Tuesday',
+            short: 'Tue',
+            slots: [
+              { id: 'tue-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: 'm2' },
+              { id: 'tue-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
+              { id: 'tue-3', title: 'House Reset & Trash Out', type: 'errand', startTime: '18:00', endTime: '18:30', description: 'Take bins to curb & restock paper towels', claimedBy: null }
+            ]
+          },
+          {
+            day: 'Wednesday',
+            short: 'Wed',
+            slots: [
+              { id: 'wed-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
+              { id: 'wed-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
+              { id: 'wed-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Add menu here (e.g. chicken soup or meatloaf—no tuna!)', claimedBy: null }
+            ]
+          },
+          {
+            day: 'Thursday',
+            short: 'Thu',
+            slots: [
+              { id: 'thu-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
+              { id: 'thu-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
+              { id: 'thu-3', title: 'Pharmacy & Grocery Pickup', type: 'errand', startTime: '16:00', endTime: '17:00', description: 'Walgreens refill + milk, bananas & decaf coffee', claimedBy: 'm6' }
+            ]
+          },
+          {
+            day: 'Friday',
+            short: 'Fri',
+            slots: [
+              { id: 'fri-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
+              { id: 'fri-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
+              { id: 'fri-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Add Friday dinner dish so meals stay varied', claimedBy: null }
+            ]
+          },
+          {
+            day: 'Saturday',
+            short: 'Sat',
+            slots: [
+              { id: 'sat-1', title: 'Care Support', type: 'care', startTime: '09:30', endTime: '12:30', description: '', claimedBy: 'm1' },
+              { id: 'sat-2', title: 'VA / Paid Aide', type: 'aide', startTime: '13:00', endTime: '16:00', description: '', claimedBy: null },
+              { id: 'sat-3', title: 'Online Grocery Order & Delivery', type: 'errand', startTime: '10:00', endTime: '11:00', description: 'Weekly fruit, yogurt, soup & snacks delivery', claimedBy: 'm6' }
+            ]
+          },
+          {
+            day: 'Sunday',
+            short: 'Sun',
+            slots: [
+              { id: 'sun-1', title: 'Care Support', type: 'care', startTime: '13:00', endTime: '16:00', description: '', claimedBy: null },
+              { id: 'sun-2', title: 'VA / Paid Aide', type: 'aide', startTime: '16:00', endTime: '19:00', description: '', claimedBy: null },
+              { id: 'sun-3', title: 'Pin Weekly Schedule & Med Check', type: 'errand', startTime: '19:00', endTime: '19:30', description: 'Refill weekly pill organizer & confirm Care Support', claimedBy: 'm6' }
+            ]
+          }
+        ],
         customCalendarEvents: [],
+        dateOverrides: {},
         safetyChecklist: [
-          { id: 's1', text: 'Door chimes ON', checked: true },
-          { id: 's2', text: 'GPS tracker verified', checked: true },
-          { id: 's3', text: 'Entryway clear', checked: false }
+          { id: 'sc-1', text: 'Exterior door chimes & alarms switched ON and tested', checked: true },
+          { id: 'sc-2', text: 'High-mounted door reinforcement latches engaged', checked: true },
+          { id: 'sc-3', text: "Dad's GPS tracker verified in left shoe insole / jacket pocket", checked: true },
+          { id: 'sc-4', text: 'Bright indoor lamps ON and blinds/curtains closed before dusk', checked: false },
+          { id: 'sc-5', text: 'Coats, shoes, and keys cleared out of sight from front hall', checked: false }
         ],
+        hardwareItems: [
+          { id: 'hw-1', name: 'Wireless Door Chimes (Front, Back & Garage Doors)', detail: 'Receiver placed with Mom; check battery 1st of month', ready: true },
+          { id: 'hw-2', name: 'High-Mounted Door Reinforcement Latches (6 ft high)', detail: 'Out of direct line of sight on inward-swinging exits', ready: true },
+          { id: 'hw-3', name: 'Solid Black Non-Slip Entryway Mats', detail: 'Placed inside front & back doors as visual exit deterrents', ready: false },
+          { id: 'hw-4', name: 'Cellular GPS Tracker / Shoe Insole', detail: 'Geofence alert active on Mom, Todd & Sister phones', ready: true }
+        ],
+        silverAlert: {
+          name: 'Dad / Papa (Age 78)',
+          vitals: "5'10\", 175 lbs, Medium build",
+          features: 'Silver/white hair, blue eyes, glasses',
+          tracker: 'Jiobit / AirTag in left walking shoe',
+          outfit: 'Navy button-down flannel shirt, khaki slacks, dark Velcro sneakers',
+          address: '124 Oakridge Lane (tends to walk north toward Elm Park)'
+        },
         playbook: [
-          { id: 'p1', title: 'Redirection Script', content: 'Walk calmly beside him, validate his feeling, and guide toward a snack or activity.' },
-          { id: 'p2', title: 'Care Support Routine', content: 'Turn on lamps, close blinds before dusk, and keep calm music on.' }
+          {
+            id: 'pb-1',
+            title: 'Exit-Seeking Redirection Script',
+            tag: 'Safety & Calm',
+            accent: 'border-coral-600',
+            content: "NEVER physically block a door or argue ('You already live here!'). Walk calmly beside him, validate his feeling ('You've worked hard today—let's grab a quick snack before we head out'), and guide him toward the kitchen."
+          },
+          {
+            id: 'pb-2',
+            title: 'Dusk Transition Routine',
+            tag: 'Daily Timing',
+            accent: 'border-amberWarm-600',
+            content: '1) Turn on warm indoor lamps & close blinds before dusk shadows form.\n2) Turn off loud TV news; put on calm 50s/60s music.\n3) Check off scheduled meds and offer a light snack & decaf drink.'
+          },
+          {
+            id: 'pb-3',
+            title: 'Calming Topics & Go-To Activities',
+            tag: 'Engagement',
+            accent: 'border-sage-600',
+            content: 'Ask open-ended stories about his old career, fishing, cars, or growing up. Great calming activities: flipping through family photo albums, folding warm towels, or sitting together on the porch.'
+          },
+          {
+            id: 'pb-4',
+            title: 'Golden Rules for Every Caregiver',
+            tag: 'Communication',
+            accent: 'border-slateNavy-700',
+            content: "• Never quiz his memory ('Do you remember who this is?').\n• Join his reality and gently change the subject.\n• Keep Mom genuinely off-duty—no hosting, no dishes left behind."
+          }
         ],
-        logs: [{ id: 'l1', author: 'Todd', notes: 'Initial Care Support log ready.' }]
+        logs: [
+          {
+            id: 'l-1',
+            day: 'Mon',
+            author: 'Todd',
+            agitation: 2,
+            hydrated: true,
+            bathroom: true,
+            notes: 'Closed blinds at 3:30 PM sharp. Gave medication with apple slices and decaf coffee—calm all evening.',
+            timestamp: 'Mon • 6:25 PM'
+          },
+          {
+            id: 'l-2',
+            day: 'Tue',
+            author: 'Sister',
+            agitation: 3,
+            hydrated: true,
+            bathroom: true,
+            notes: 'Paced near front hall around 4:45 PM asking about work. Redirected with dinner prep and 60s music; settled within 10 mins.',
+            timestamp: 'Tue • 6:20 PM'
+          }
+        ]
       };
     }
 
-    let state = (() => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || createDefaultState(); }
-      catch { return createDefaultState(); }
-    })();
-    let activeMemberId = state.members[0]?.id || 'm1';
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2500);
-    }
-
-    window.switchTab = (tab) => {
-      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById(`view-${tab}`).classList.remove('hidden');
-    };
-    window.setActiveMember = (id) => { activeMemberId = id; saveState(); };
-    window.setCalendarFilter = (f) => { calendarFilter = f; renderCalendar(); };
-    window.navigateCalendar = (d) => { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + d, 1); renderCalendar(); };
-    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
-
-    window.toggleMedication = (id) => {
-      const m = state.medications.find(x => x.id === id);
-      if (!m) return;
-      m.taken = !m.taken;
-      m.takenAt = m.taken ? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
-      saveState();
-      showToast(`${m.name} updated`);
-    };
-
-    window.toggleSafetyCheck = (id) => {
-      const s = state.safetyChecklist.find(x => x.id === id);
-      if (s) { s.checked = !s.checked; saveState(); }
-    };
-
-    window.openDayDrawer = (key) => {
-      selectedDateKey = key;
-      document.getElementById('drawer-date-title').textContent = parseKey(key).toDateString();
-      renderDrawer();
-      document.getElementById('day-drawer-modal').classList.remove('hidden');
-    };
-
-    function getEventsForDate(key) {
-      const d = parseKey(key);
-      const mapIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
-      const base = (state.schedule[mapIdx]?.slots || [])
-        .filter(slot => state.showAideShifts || slot.type !== 'aide')
-        .map(slot => ({ ...slot, source: 'weekly', dayIndex: mapIdx }));
-      const custom = (state.customCalendarEvents || []).filter(e => e.dateKey === key && (state.showAideShifts || e.type !== 'aide'));
-      return [...base, ...custom];
-    }
-
-    function renderDrawer() {
-      const events = getEventsForDate(selectedDateKey);
-      document.getElementById('drawer-events-list').innerHTML = events.map(ev => {
-        const who = state.members.find(m => m.id === ev.claimedBy)?.name || 'OPEN';
-        return `<div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold">${ev.title} (${fmtTime(ev.startTime)}–${fmtTime(ev.endTime)})</p>
-            ${ev.description ? `<p class="text-[11px] text-slate-600">${ev.description}</p>` : ''}
-            <span class="text-[10px] font-bold text-sage-700">${who}</span>
-          </div>
-          <button onclick="claimSlot('${ev.source}', ${ev.dayIndex ?? -1}, '${ev.id}')" class="px-2.5 py-1 rounded-lg bg-sage-600 text-white text-xs font-bold">Claim</button>
-        </div>`;
-      }).join('');
-    }
-
-    window.claimSlot = (source, dayIndex, id) => {
-      if (source === 'weekly') {
-        const slot = state.schedule[dayIndex]?.slots.find(s => s.id === id);
-        if (slot) slot.claimedBy = activeMemberId;
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
       }
-      saveState();
-      renderDrawer();
-      showToast('Care Support claimed');
+      return createDefaultState();
+    }
+
+    function saveLocalState(nextState) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(nextState));
+      } catch (e) {
+        console.warn('Could not save to localStorage:', e);
+      }
+    }
+
+    let state = loadLocalState();
+    let activeMemberId = state.members?.[0]?.id || 'm1';
+    let selectedLogAgitation = 2;
+    let pendingClaimContext = null;
+    let db = null;
+    let currentUser = null;
+    let circleDocRef = null;
+    let isRemoteUpdate = false;
+
+    const TODAY_DATE = new Date();
+    let calendarCursor = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate());
+    let calendarMode = 'month';
+    let calendarFilter = 'all';
+    let selectedDateKey = formatDateKey(TODAY_DATE);
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getStartOfWeek(dateObj) {
+      const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = copy.getDay();
+      copy.setDate(copy.getDate() - day);
+      return copy;
+    }
+
+    function isSameWeekAsToday(dateObj) {
+      return formatDateKey(getStartOfWeek(dateObj)) === formatDateKey(getStartOfWeek(TODAY_DATE));
+    }
+
+    function getEventsForDate(dateKey) {
+      const d = parseDateKey(dateKey);
+      const jsDay = d.getDay();
+      const mapIdx = jsDay === 0 ? 6 : jsDay - 1;
+      const weeklyDay = state.schedule[mapIdx];
+      const useCurrentWeek = isSameWeekAsToday(d);
+      const items = [];
+
+      if (weeklyDay) {
+        weeklyDay.slots
+          .filter((slot) => state.showAideShifts || slot.type !== 'aide')
+          .forEach((slot) => {
+            const overrideKey = `${dateKey}__${slot.id}`;
+            const override = state.dateOverrides ? state.dateOverrides[overrideKey] : undefined;
+            let claimedBy = slot.claimedBy;
+            let startTime = slot.startTime;
+            let endTime = slot.endTime;
+            let description = slot.description || '';
+
+            if (!useCurrentWeek) {
+              claimedBy = override ? override.claimedBy : null;
+              if (override && override.startTime) startTime = override.startTime;
+              if (override && override.endTime) endTime = override.endTime;
+              if (override && override.description !== undefined) description = override.description;
+            }
+
+            items.push({
+              id: slot.id,
+              source: 'weekly',
+              dayIndex: mapIdx,
+              dateKey,
+              type: slot.type,
+              title: slot.title,
+              description,
+              startTime,
+              endTime,
+              time: formatTimeRange(startTime, endTime),
+              claimedBy
+            });
+          });
+      }
+
+      (state.customCalendarEvents || [])
+        .filter((ev) => ev.dateKey === dateKey && (state.showAideShifts || ev.type !== 'aide'))
+        .forEach((ev) => {
+          items.push({
+            ...ev,
+            description: ev.description || '',
+            time: formatTimeRange(ev.startTime, ev.endTime),
+            source: 'custom'
+          });
+        });
+
+      return items;
+    }
+
+    function filterEventsList(events) {
+      if (calendarFilter === 'all') return events;
+      if (calendarFilter === 'open') return events.filter((e) => !e.claimedBy);
+      if (calendarFilter === 'meal') return events.filter((e) => e.type === 'meal' || e.type === 'errand');
+      return events.filter((e) => e.type === calendarFilter);
+    }
+
+    // Medication Check-Off Logic
+    window.toggleMedication = function (medId) {
+      const med = (state.medications || []).find((m) => m.id === medId);
+      if (!med) return;
+      const activeMember = state.members.find((m) => m.id === activeMemberId) || state.members[0];
+      med.taken = !med.taken;
+      if (med.taken) {
+        const now = new Date();
+        med.takenBy = activeMember.name;
+        med.takenAt = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        window.showToast(`Checked off ${med.name} (${med.takenAt})`);
+      } else {
+        med.takenBy = null;
+        med.takenAt = null;
+        window.showToast(`Unchecked ${med.name}`);
+      }
+      persistState();
     };
 
-    window.addCalendarEvent = (e) => {
+    window.addMedication = function (e) {
       e.preventDefault();
-      state.customCalendarEvents.push({
-        id: 'c-' + Date.now(),
-        dateKey: selectedDateKey,
-        type: document.getElementById('new-cal-type').value,
-        title: document.getElementById('new-cal-title').value.trim(),
-        description: document.getElementById('new-cal-description').value.trim(),
-        startTime: document.getElementById('new-cal-start').value,
-        endTime: document.getElementById('new-cal-end').value,
-        claimedBy: activeMemberId
+      const name = document.getElementById('new-med-name').value.trim();
+      const time = document.getElementById('new-med-time').value.trim();
+      const notes = document.getElementById('new-med-notes').value.trim();
+      if (!name) return;
+      if (!state.medications) state.medications = [];
+      state.medications.push({
+        id: 'med-' + Date.now(),
+        name,
+        time: time || 'Daily',
+        notes,
+        taken: false,
+        takenBy: null,
+        takenAt: null
       });
+      document.getElementById('new-med-name').value = '';
+      document.getElementById('new-med-time').value = '';
+      document.getElementById('new-med-notes').value = '';
+      persistState();
+      window.showToast(`Added ${name} to Medication Tracker`);
+    };
+
+    window.deleteMedication = function (medId) {
+      state.medications = (state.medications || []).filter((m) => m.id !== medId);
+      persistState();
+      window.showToast('Medication removed');
+    };
+
+    window.resetMedications = function () {
+      (state.medications || []).forEach((m) => {
+        m.taken = false;
+        m.takenBy = null;
+        m.takenAt = null;
+      });
+      persistState();
+      window.showToast('Medication check-offs reset for new day');
+    };
+
+    // Claiming with Description & Start/End Times
+    window.openClaimTimeModal = function (source, itemId, dayIndex, dateKey) {
+      let item = null;
+      let description = '';
+      let startTime = '15:30';
+      let endTime = '18:30';
+
+      if (source === 'weekly') {
+        const slot = state.schedule[dayIndex]?.slots.find((s) => s.id === itemId);
+        if (!slot) return;
+        item = slot;
+        description = slot.description || '';
+        startTime = slot.startTime || '15:30';
+        endTime = slot.endTime || '18:30';
+
+        if (dateKey && !isSameWeekAsToday(parseDateKey(dateKey))) {
+          const ov = state.dateOverrides?.[`${dateKey}__${itemId}`];
+          if (ov) {
+            if (ov.description !== undefined) description = ov.description;
+            if (ov.startTime) startTime = ov.startTime;
+            if (ov.endTime) endTime = ov.endTime;
+          }
+        }
+      } else {
+        item = (state.customCalendarEvents || []).find((e) => e.id === itemId);
+        if (!item) return;
+        description = item.description || '';
+        startTime = item.startTime || '17:00';
+        endTime = item.endTime || '17:30';
+      }
+
+      pendingClaimContext = { source, itemId, dayIndex, dateKey };
+      document.getElementById('claim-modal-title').textContent = item.title;
+
+      const memberSel = document.getElementById('claim-member-select');
+      memberSel.innerHTML = state.members
+        .map((m) => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name} (${m.role})</option>`)
+        .join('');
+
+      document.getElementById('claim-description').value = description;
+      document.getElementById('claim-start-time').value = startTime;
+      document.getElementById('claim-end-time').value = endTime;
+      document.getElementById('claim-time-modal').classList.remove('hidden');
+    };
+
+    window.confirmShiftClaimWithTime = function (e) {
+      e.preventDefault();
+      if (!pendingClaimContext) return;
+      const { source, itemId, dayIndex, dateKey } = pendingClaimContext;
+      const chosenMemberId = document.getElementById('claim-member-select').value;
+      const description = document.getElementById('claim-description').value.trim();
+      const startTime = document.getElementById('claim-start-time').value;
+      const endTime = document.getElementById('claim-end-time').value;
+      const helper = state.members.find((m) => m.id === chosenMemberId);
+
+      if (source === 'weekly') {
+        const d = dateKey ? parseDateKey(dateKey) : TODAY_DATE;
+        if (!dateKey || isSameWeekAsToday(d)) {
+          const slot = state.schedule[dayIndex]?.slots.find((s) => s.id === itemId);
+          if (slot) {
+            slot.claimedBy = chosenMemberId;
+            slot.description = description;
+            slot.startTime = startTime;
+            slot.endTime = endTime;
+          }
+        } else {
+          if (!state.dateOverrides) state.dateOverrides = {};
+          state.dateOverrides[`${dateKey}__${itemId}`] = {
+            claimedBy: chosenMemberId,
+            description,
+            startTime,
+            endTime
+          };
+        }
+      } else {
+        const ev = (state.customCalendarEvents || []).find((c) => c.id === itemId);
+        if (ev) {
+          ev.claimedBy = chosenMemberId;
+          ev.description = description;
+          ev.startTime = startTime;
+          ev.endTime = endTime;
+        }
+      }
+
+      window.closeModal('claim-time-modal');
+      persistState();
+      if (!document.getElementById('day-drawer-modal').classList.contains('hidden')) {
+        renderDayDrawerEvents();
+      }
+      window.showToast(`${helper ? helper.name : 'Caregiver'} updated (${formatTimeRange(startTime, endTime)})`);
+    };
+
+    window.releaseSlotClaim = function (source, itemId, dayIndex, dateKey) {
+      if (source === 'weekly') {
+        const d = dateKey ? parseDateKey(dateKey) : TODAY_DATE;
+        if (!dateKey || isSameWeekAsToday(d)) {
+          const slot = state.schedule[dayIndex]?.slots.find((s) => s.id === itemId);
+          if (slot) slot.claimedBy = null;
+        } else {
+          if (!state.dateOverrides) state.dateOverrides = {};
+          state.dateOverrides[`${dateKey}__${itemId}`] = { claimedBy: null };
+        }
+      } else {
+        const ev = (state.customCalendarEvents || []).find((c) => c.id === itemId);
+        if (ev) ev.claimedBy = null;
+      }
+      persistState();
+      if (!document.getElementById('day-drawer-modal').classList.contains('hidden')) {
+        renderDayDrawerEvents();
+      }
+      window.showToast('Slot opened back up');
+    };
+
+    // Calendar Actions
+    window.setCalendarMode = function (mode) {
+      calendarMode = mode;
+      const mBtn = document.getElementById('cal-mode-month');
+      const wBtn = document.getElementById('cal-mode-week');
+      mBtn.className = mode === 'month'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slateNavy-900 text-white transition-colors'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slateNavy-900 transition-colors';
+      wBtn.className = mode === 'week'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slateNavy-900 text-white transition-colors'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slateNavy-900 transition-colors';
+      renderCalendar();
+    };
+
+    window.setCalendarFilter = function (filter) {
+      calendarFilter = filter;
+      document.querySelectorAll('.cal-filter-btn').forEach((btn) => {
+        const isSelected = btn.dataset.calFilter === filter;
+        if (btn.dataset.calFilter === 'open') {
+          btn.className = isSelected
+            ? 'cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-coral-600 text-white shrink-0'
+            : 'cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-coral-50 text-coral-700 border border-coral-200 hover:bg-coral-100 shrink-0';
+        } else {
+          btn.className = isSelected
+            ? 'cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slateNavy-900 text-white shrink-0'
+            : 'cal-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-cream-100 text-slate-700 hover:bg-cream-200 shrink-0';
+        }
+      });
+      renderCalendar();
+    };
+
+    window.navigateCalendar = function (delta) {
+      if (calendarMode === 'month') {
+        calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
+      } else {
+        calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), calendarCursor.getDate() + delta * 7);
+      }
+      renderCalendar();
+    };
+
+    window.jumpToToday = function () {
+      calendarCursor = new Date(TODAY_DATE.getFullYear(), TODAY_DATE.getMonth(), TODAY_DATE.getDate());
+      selectedDateKey = formatDateKey(TODAY_DATE);
+      renderCalendar();
+    };
+
+    window.openDayDrawer = function (dateKey) {
+      selectedDateKey = dateKey;
+      const d = parseDateKey(dateKey);
+      document.getElementById('drawer-date-title').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('drawer-day-badge').textContent = isSameWeekAsToday(d)
+        ? 'Current Week (Synced with Weekly Care Support)'
+        : 'Care Schedule Date';
+
+      const assigneeSelect = document.getElementById('new-cal-assignee');
+      assigneeSelect.innerHTML =
+        `<option value="">[OPEN — Needs Volunteer]</option>` +
+        state.members.map((m) => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name} (${m.role})</option>`).join('');
+
+      renderDayDrawerEvents();
+      document.getElementById('day-drawer-modal').classList.remove('hidden');
+      renderCalendar();
+    };
+
+    function renderDayDrawerEvents() {
+      const events = getEventsForDate(selectedDateKey);
+      const covered = events.filter((e) => e.claimedBy).length;
+      document.getElementById('drawer-coverage-pill').textContent = `${covered}/${events.length} Covered`;
+
+      const listEl = document.getElementById('drawer-events-list');
+      if (!events.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 bg-cream-50 p-4 rounded-xl border border-cream-200">No Care Support, meals, or errands scheduled for this date yet. Use the form below to add one.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = events
+        .map((ev) => {
+          const helper = state.members.find((m) => m.id === ev.claimedBy);
+          const typeBadge =
+            ev.type === 'aide'
+              ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-100 text-cyan-800">VA / Paid Aide</span>`
+              : ev.type === 'safety'
+              ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-coral-100 text-coral-700">Safety Check</span>`
+              : ev.type === 'meal' || ev.type === 'errand'
+              ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sage-100 text-sage-700">Meal / Errand</span>`
+              : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amberWarm-100 text-amberWarm-700">Care Support</span>`;
+
+          return `
+            <div class="p-3.5 rounded-xl border border-cream-200 bg-cream-50/80 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    ${typeBadge}
+                    <span class="text-[11px] font-bold text-slateNavy-700">${ev.time}</span>
+                  </div>
+                  <p class="text-sm font-bold text-slateNavy-900">${ev.title}</p>
+                  ${
+                    ev.description
+                      ? `<p class="text-xs font-medium text-slateNavy-800 bg-white border border-cream-200 rounded-lg px-2.5 py-1.5 mt-1.5">📝 ${ev.description}</p>`
+                      : ''
+                  }
+                </div>
+                ${
+                  ev.source === 'custom'
+                    ? `<button onclick="deleteCustomCalendarEvent('${ev.id}')" title="Delete event" class="text-xs text-slate-400 hover:text-coral-600 font-bold px-1.5">✕</button>`
+                    : ''
+                }
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                ${
+                  helper
+                    ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border ${helper.badge}">
+                         <span class="w-2 h-2 rounded-full ${helper.dot || 'bg-current'}"></span> ${helper.name}
+                       </span>`
+                    : `<span class="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-dashed border-coral-300 text-coral-700">OPEN — Needs Coverage</span>`
+                }
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openClaimTimeModal('${ev.source}', '${ev.id}', ${ev.dayIndex ?? -1}, '${selectedDateKey}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-700 text-white transition-colors">
+                    ${!helper ? 'Claim & Add Note' : 'Edit Details / Time'}
+                  </button>
+                  ${
+                    helper
+                      ? `<button onclick="releaseSlotClaim('${ev.source}', '${ev.id}', ${ev.dayIndex ?? -1}, '${selectedDateKey}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-coral-50 text-coral-700 border border-coral-200">Release</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.addCalendarEvent = function (e) {
+      e.preventDefault();
+      const type = document.getElementById('new-cal-type').value;
+      const claimedBy = document.getElementById('new-cal-assignee').value || null;
+      const title = document.getElementById('new-cal-title').value.trim();
+      const description = document.getElementById('new-cal-description').value.trim();
+      const startTime = document.getElementById('new-cal-start').value;
+      const endTime = document.getElementById('new-cal-end').value;
+      if (!title) return;
+
+      if (!state.customCalendarEvents) state.customCalendarEvents = [];
+      state.customCalendarEvents.push({
+        id: 'ce-' + Date.now(),
+        dateKey: selectedDateKey,
+        type,
+        title,
+        description,
+        startTime,
+        endTime,
+        claimedBy
+      });
+
       document.getElementById('new-cal-title').value = '';
       document.getElementById('new-cal-description').value = '';
-      saveState();
-      renderDrawer();
+      persistState();
+      renderDayDrawerEvents();
+      window.showToast('Added to CareCircle Calendar!');
     };
 
-    window.openSetupModal = () => {
+    window.deleteCustomCalendarEvent = function (id) {
+      state.customCalendarEvents = (state.customCalendarEvents || []).filter((e) => e.id !== id);
+      persistState();
+      renderDayDrawerEvents();
+      window.showToast('Event removed');
+    };
+
+    window.copyDaySummaryText = function () {
+      const d = parseDateKey(selectedDateKey);
+      const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      const events = getEventsForDate(selectedDateKey);
+      const lines = [`📅 ${state.circleName.toUpperCase()} — ${label.toUpperCase()}`];
+      events.forEach((ev) => {
+        const helper = state.members.find((m) => m.id === ev.claimedBy);
+        const noteStr = ev.description ? ` — [${ev.description}]` : '';
+        lines.push(`• ${ev.title} (${ev.time}): ${helper ? `✅ ${helper.name}` : '[OPEN]'}${noteStr}`);
+      });
+      lines.push(`⚡ Reminder: Check off scheduled meds, close blinds before dusk, and verify door chimes & Dad's tracker.`);
+      window.copyTextToClipboard(lines.join('\n'), `Copied ${label} care plan!`);
+    };
+
+    window.exportCalendarICS = function () {
+      const start = getStartOfWeek(TODAY_DATE);
+      let icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CareCircle//Family Care Hub//EN'
+      ];
+
+      for (let i = 0; i < 14; i++) {
+        const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const key = formatDateKey(cur);
+        const dtStamp = key.replace(/-/g, '');
+        const events = getEventsForDate(key);
+
+        events.forEach((ev, idx) => {
+          const helper = state.members.find((m) => m.id === ev.claimedBy);
+          const who = helper ? helper.name : 'OPEN SLOT';
+          const desc = ev.description ? ` | Details: ${ev.description}` : '';
+          icsLines.push('BEGIN:VEVENT');
+          icsLines.push(`UID:${dtStamp}-${idx}@carecircle.app`);
+          icsLines.push(`DTSTART;VALUE=DATE:${dtStamp}`);
+          icsLines.push(`SUMMARY:[${who}] ${ev.title} (${ev.time})`);
+          icsLines.push(`DESCRIPTION:${state.circleName} | Time: ${ev.time} | Assigned: ${who}${desc}`);
+          icsLines.push('END:VEVENT');
+        });
+      }
+
+      icsLines.push('END:VCALENDAR');
+      const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CareCircle_Family_Schedule.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToast('Downloaded CareCircle_Family_Schedule.ics!');
+    };
+
+    function renderCalendar() {
+      const wrapper = document.getElementById('calendar-grid-wrapper');
+      const titleEl = document.getElementById('calendar-period-title');
+      const legendEl = document.getElementById('calendar-member-legend');
+      if (!wrapper || !titleEl) return;
+
+      legendEl.innerHTML =
+        state.members
+          .map(
+            (m) => `
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-cream-50 border border-cream-200 font-semibold text-slateNavy-800">
+              <span class="w-2 h-2 rounded-full ${m.dot || 'bg-sage-600'}"></span>
+              <span>${m.name}</span>
+            </span>`
+          )
+          .join('') +
+        `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-coral-50 border border-coral-200 font-bold text-coral-700">
+           <span class="w-2 h-2 rounded-full bg-coral-600"></span>
+           <span>Open Gap</span>
+         </span>`;
+
+      const todayKey = formatDateKey(TODAY_DATE);
+
+      if (calendarMode === 'month') {
+        const year = calendarCursor.getFullYear();
+        const month = calendarCursor.getMonth();
+        titleEl.textContent = calendarCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        const startOffset = firstDayOfMonth.getDay();
+        const gridStart = new Date(year, month, 1 - startOffset);
+
+        const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+          .map((d) => `<div class="py-2.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-500 bg-cream-50 border-b border-cream-200">${d}</div>`)
+          .join('');
+
+        let cellsHtml = '';
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+          const cellKey = formatDateKey(cellDate);
+          const isCurrentMonth = cellDate.getMonth() === month;
+          const isToday = cellKey === todayKey;
+          const isSelected = cellKey === selectedDateKey;
+
+          const allEvents = getEventsForDate(cellKey);
+          const visibleEvents = filterEventsList(allEvents);
+          const openCount = allEvents.filter((e) => !e.claimedBy).length;
+
+          const dotsHtml = visibleEvents
+            .slice(0, 4)
+            .map((ev) => {
+              const helper = state.members.find((m) => m.id === ev.claimedBy);
+              const shortDesc = ev.description ? `: ${ev.description}` : '';
+              if (!helper) {
+                return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-coral-50 border border-coral-200 text-[10px] font-bold text-coral-700 truncate" title="${ev.title}${shortDesc}">
+                          <span class="w-1.5 h-1.5 rounded-full bg-coral-600 shrink-0"></span>
+                          <span class="truncate">OPEN: ${ev.title.split('(')[0].trim()}</span>
+                        </div>`;
+              }
+              return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded border ${helper.badge} text-[10px] font-bold truncate" title="${helper.name} — ${ev.title}${shortDesc}">
+                        <span class="w-1.5 h-1.5 rounded-full ${helper.dot || 'bg-current'} shrink-0"></span>
+                        <span class="truncate">${helper.name}${ev.type === 'meal' && ev.description ? ` (${ev.description})` : ` (${formatTime12h(ev.startTime)})`}</span>
+                      </div>`;
+            })
+            .join('');
+
+          const overflowBadge =
+            visibleEvents.length > 4
+              ? `<span class="text-[10px] font-bold text-slate-500 pl-1">+${visibleEvents.length - 4} more</span>`
+              : '';
+
+          cellsHtml += `
+            <div onclick="openDayDrawer('${cellKey}')" class="min-h-[96px] sm:min-h-[118px] p-1.5 sm:p-2 border-b border-r border-cream-200 cursor-pointer transition-colors flex flex-col justify-between ${
+              !isCurrentMonth ? 'bg-cream-50/60 opacity-60' : 'bg-white hover:bg-sage-50/40'
+            } ${isSelected ? 'ring-2 ring-inset ring-sage-600' : ''}">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold ${
+                  isToday ? 'bg-slateNavy-900 text-white' : 'text-slateNavy-800'
+                }">${cellDate.getDate()}</span>
+                ${
+                  openCount > 0 && isCurrentMonth
+                    ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-coral-100 text-coral-700">${openCount} open</span>`
+                    : isCurrentMonth && allEvents.length > 0
+                    ? `<span class="w-2 h-2 rounded-full bg-sage-600" title="All slots covered"></span>`
+                    : ''
+                }
+              </div>
+              <div class="space-y-1 flex-1 overflow-hidden">
+                ${dotsHtml}
+                ${overflowBadge}
+              </div>
+            </div>
+          `;
+        }
+
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-7">${dayHeaders}</div>
+          <div class="grid grid-cols-7">${cellsHtml}</div>
+        `;
+      } else {
+        const weekStart = getStartOfWeek(calendarCursor);
+        const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+        titleEl.textContent = `${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+        let colsHtml = '';
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+          const key = formatDateKey(d);
+          const isToday = key === todayKey;
+          const events = filterEventsList(getEventsForDate(key));
+
+          const cardsHtml = events.length
+            ? events
+                .map((ev) => {
+                  const helper = state.members.find((m) => m.id === ev.claimedBy);
+                  return `
+                    <div class="p-2.5 rounded-xl border ${
+                      ev.type === 'aide'
+                        ? 'bg-cyan-50 border-cyan-200'
+                        : ev.type === 'care'
+                        ? 'bg-amberWarm-50 border-amber-200'
+                        : 'bg-cream-50 border-cream-200'
+                    } space-y-1.5">
+                      <p class="text-[11px] font-bold text-slateNavy-900 leading-snug">${ev.title}</p>
+                      ${
+                        ev.description
+                          ? `<p class="text-[10px] font-semibold text-slateNavy-800 bg-white/90 border border-cream-200 rounded px-1.5 py-1 leading-snug">📝 ${ev.description}</p>`
+                          : ''
+                      }
+                      <p class="text-[10px] text-slate-600 font-semibold">${ev.time}</p>
+                      ${
+                        helper
+                          ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${helper.badge}">
+                               <span class="w-1.5 h-1.5 rounded-full ${helper.dot || 'bg-current'}"></span> ${helper.name}
+                             </span>`
+                          : `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-coral-100 text-coral-700">OPEN GAP</span>`
+                      }
+                    </div>
+                  `;
+                })
+                .join('')
+            : `<p class="text-[11px] text-slate-400 italic py-4 text-center">No matching entries</p>`;
+
+          colsHtml += `
+            <div onclick="openDayDrawer('${key}')" class="p-3 border-b md:border-b-0 md:border-r border-cream-200 cursor-pointer hover:bg-sage-50/30 transition-colors flex flex-col justify-between space-y-3 ${
+              isToday ? 'bg-sage-50/40' : 'bg-white'
+            }">
+              <div>
+                <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-cream-200">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-slate-500 block">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                    <span class="text-base font-extrabold ${isToday ? 'text-sage-700' : 'text-slateNavy-900'}">${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                  ${isToday ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slateNavy-900 text-white">Today</span>` : ''}
+                </div>
+                <div class="space-y-2">${cardsHtml}</div>
+              </div>
+              <button type="button" class="w-full py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-[11px]">
+                Manage Day
+              </button>
+            </div>
+          `;
+        }
+
+        wrapper.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-7">${colsHtml}</div>`;
+      }
+    }
+
+    // Cloud Sync (Optional Firebase)
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateSyncIndicator(false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'carecircle-default';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          updateSyncIndicator(false);
+          return;
+        }
+
+        circleDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'care_circles', 'primary_circle');
+
+        const snap = await getDoc(circleDocRef);
+        if (snap.exists() && snap.data().payload) {
+          state = JSON.parse(snap.data().payload);
+          saveLocalState(state);
+          renderAll();
+        } else {
+          await persistState();
+        }
+
+        onSnapshot(
+          circleDocRef,
+          (docSnap) => {
+            if (docSnap.exists() && docSnap.data().payload) {
+              const incoming = JSON.parse(docSnap.data().payload);
+              isRemoteUpdate = true;
+              state = incoming;
+              saveLocalState(state);
+              renderAll();
+              isRemoteUpdate = false;
+            }
+          },
+          () => updateSyncIndicator(false)
+        );
+
+        updateSyncIndicator(true);
+      } catch (e) {
+        updateSyncIndicator(false);
+      }
+    }
+
+    async function persistState() {
+      saveLocalState(state);
+      renderAll();
+      if (!db || !currentUser || !circleDocRef || isRemoteUpdate) return;
+      try {
+        await setDoc(circleDocRef, {
+          payload: JSON.stringify(state),
+          updatedAt: Date.now(),
+          updatedBy: currentUser.uid
+        });
+      } catch (err) {
+        console.warn('Sync write error:', err);
+      }
+    }
+
+    function updateSyncIndicator(connected) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      badge.innerHTML = connected
+        ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync`
+        : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Local Save`;
+    }
+
+    let toastTimer = null;
+    window.showToast = function (message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    };
+
+    window.copyTextToClipboard = function (text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        window.showToast(successMsg || 'Copied to clipboard!');
+      } catch (err) {
+        window.showToast('Select and copy text manually.');
+      }
+      document.body.removeChild(textarea);
+    };
+
+    window.switchTab = function (tabName) {
+      document.querySelectorAll('.view-section').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.className = btn.dataset.nav === tabName
+          ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors bg-sage-600 text-white'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-sm transition-colors text-slate-300 hover:bg-slateNavy-800 hover:text-white';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+        btn.className = btn.dataset.nav === tabName
+          ? 'mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-sage-700 font-bold text-[10px] bg-sage-50'
+          : 'mobile-nav-btn flex flex-col items-center py-1.5 px-2 rounded-xl text-slate-500 font-semibold text-[10px]';
+      });
+    };
+
+    window.setActiveMember = function (memberId) {
+      activeMemberId = memberId;
+      renderAll();
+      const member = state.members.find((m) => m.id === memberId);
+      if (member) window.showToast(`Switched active caregiver to ${member.name}`);
+    };
+
+    window.copySundayGroupText = function () {
+      let lines = [
+        `📅 ${state.circleName.toUpperCase()} — WEEKLY CARE SUPPORT & MENU`,
+        `📌 Reply with any [OPEN] slot, your start/end times, and what meal/errand you're bringing so we don't repeat dishes!`,
+        ``
+      ];
+
+      state.schedule.forEach((day) => {
+        lines.push(`${day.day.toUpperCase()}`);
+        day.slots
+          .filter((slot) => state.showAideShifts || slot.type !== 'aide')
+          .forEach((slot) => {
+            const member = state.members.find((m) => m.id === slot.claimedBy);
+            const timeStr = formatTimeRange(slot.startTime, slot.endTime);
+            const status = member ? `✅ ${member.name}` : `[OPEN]`;
+            const descStr = slot.description ? ` — [${slot.description}]` : '';
+            lines.push(`• ${slot.title} (${timeStr}): ${status}${descStr}`);
+          });
+        lines.push(``);
+      });
+
+      lines.push(`⚡ QUICK REMINDERS`);
+      lines.push(`• Check off scheduled medications after giving each dose.`);
+      lines.push(`• Turn on lamps & close blinds before dusk.`);
+      lines.push(`• Check door chimes, top latches & Dad's tracker before leaving.`);
+
+      window.copyTextToClipboard(lines.join('\n'), 'Weekly Group Chat Schedule & Menu copied!');
+    };
+
+    // Safety Checklist & Hardware
+    window.toggleSafetyCheck = function (id) {
+      const item = state.safetyChecklist.find((i) => i.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        persistState();
+      }
+    };
+
+    window.resetSafetyChecklist = function () {
+      state.safetyChecklist.forEach((i) => (i.checked = false));
+      persistState();
+      window.showToast('Safety checklist reset');
+    };
+
+    window.toggleHardwareReady = function (id) {
+      const item = state.hardwareItems.find((i) => i.id === id);
+      if (item) {
+        item.ready = !item.ready;
+        persistState();
+      }
+    };
+
+    // Silver Alert Modal
+    window.openSilverAlertModal = function () {
+      document.getElementById('alert-name').value = state.silverAlert.name;
+      document.getElementById('alert-vitals').value = state.silverAlert.vitals;
+      document.getElementById('alert-features').value = state.silverAlert.features;
+      document.getElementById('alert-tracker').value = state.silverAlert.tracker;
+      document.getElementById('alert-outfit').value = state.silverAlert.outfit;
+      document.getElementById('alert-address').value = state.silverAlert.address;
+      document.getElementById('silver-alert-modal').classList.remove('hidden');
+    };
+
+    window.saveSilverAlertDetails = function () {
+      state.silverAlert = {
+        name: document.getElementById('alert-name').value.trim(),
+        vitals: document.getElementById('alert-vitals').value.trim(),
+        features: document.getElementById('alert-features').value.trim(),
+        tracker: document.getElementById('alert-tracker').value.trim(),
+        outfit: document.getElementById('alert-outfit').value.trim(),
+        address: document.getElementById('alert-address').value.trim()
+      };
+      persistState();
+      window.showToast('Emergency Silver Alert profile updated');
+    };
+
+    window.copyEmergencyBlastText = function () {
+      window.saveSilverAlertDetails();
+      const s = state.silverAlert;
+      const blast = [
+        `🚨 URGENT FAMILY & NEIGHBOR ALERT — MISSING PERSON`,
+        `Name: ${s.name}`,
+        `Description: ${s.vitals} | ${s.features}`,
+        `Last Seen Wearing: ${s.outfit}`,
+        `Location / Direction: ${s.address}`,
+        `GPS Tracker: ${s.tracker}`,
+        `911 has been notified. Please check yards, porches, and nearby streets and call ${state.emergencyPhone} immediately if spotted!`
+      ].join('\n');
+      window.copyTextToClipboard(blast, 'Emergency Alert Text copied!');
+    };
+
+    // Playbook
+    window.copyPlaybookText = function () {
+      const lines = [`🛡️ ${state.circleName.toUpperCase()} — DAILY CARE PLAYBOOK`, ``];
+      state.playbook.forEach((card) => {
+        lines.push(`${card.title.toUpperCase()} (${card.tag})`);
+        lines.push(card.content);
+        lines.push(``);
+      });
+      window.copyTextToClipboard(lines.join('\n'), 'Care Playbook copied!');
+    };
+
+    window.editPlaybookCard = function (id) {
+      const card = state.playbook.find((c) => c.id === id);
+      if (!card) return;
+      const textarea = document.getElementById(`pb-edit-${id}`);
+      const viewDiv = document.getElementById(`pb-view-${id}`);
+      const btn = document.getElementById(`pb-btn-${id}`);
+
+      if (textarea.classList.contains('hidden')) {
+        textarea.classList.remove('hidden');
+        viewDiv.classList.add('hidden');
+        btn.textContent = 'Save';
+      } else {
+        card.content = textarea.value.trim() || card.content;
+        textarea.classList.add('hidden');
+        viewDiv.classList.remove('hidden');
+        btn.textContent = 'Edit';
+        persistState();
+        window.showToast('Playbook card updated');
+      }
+    };
+
+    // Handoff Log
+    window.selectAgitation = function (lvl) {
+      selectedLogAgitation = lvl;
+      document.querySelectorAll('.agit-btn').forEach((btn) => {
+        const bLvl = Number(btn.dataset.level);
+        btn.className = bLvl === lvl
+          ? 'agit-btn py-2 rounded-xl border border-slateNavy-900 bg-slateNavy-900 text-white text-xs font-bold'
+          : 'agit-btn py-2 rounded-xl border border-cream-200 text-xs font-bold bg-cream-50 hover:bg-cream-100 text-slateNavy-800';
+      });
+    };
+
+    window.submitHandoffLog = function (e) {
+      e.preventDefault();
+      const day = document.getElementById('log-day').value;
+      const hydrated = document.getElementById('log-hydrated').checked;
+      const bathroom = document.getElementById('log-bathroom').checked;
+      const notes = document.getElementById('log-notes').value.trim();
+      if (!notes) return;
+
+      const activeMember = state.members.find((m) => m.id === activeMemberId) || state.members[0];
+      state.logs.unshift({
+        id: 'l-' + Date.now(),
+        day,
+        author: activeMember.name,
+        agitation: selectedLogAgitation,
+        hydrated,
+        bathroom,
+        notes,
+        timestamp: `${day} • Just now`
+      });
+
+      document.getElementById('log-notes').value = '';
+      persistState();
+      window.showToast('Handoff note saved');
+    };
+
+    window.copyDoctorSummary = function () {
+      const lines = [
+        `📋 WEEKLY CARE & MEDICATION SUMMARY — ${state.circleName}`,
+        `Care Support Window: ${state.careWindow}`,
+        ``
+      ];
+      state.logs.slice(0, 7).forEach((l) => {
+        lines.push(`• ${l.day} (${l.author}) — Restlessness ${l.agitation}/5 | Hydrated: ${l.hydrated ? 'Yes' : 'No'} | Notes: ${l.notes}`);
+      });
+      window.copyTextToClipboard(lines.join('\n'), 'Doctor summary copied!');
+    };
+
+    // Add Helper
+    window.openAddMemberModal = function () {
+      document.getElementById('add-member-modal').classList.remove('hidden');
+    };
+
+    window.addFamilyMember = function (e) {
+      e.preventDefault();
+      const name = document.getElementById('new-member-name').value.trim();
+      const role = document.getElementById('new-member-role').value;
+      const colorRaw = document.getElementById('new-member-color').value;
+      const [badge, dot] = colorRaw.split('|');
+      if (!name) return;
+
+      const newId = 'm-' + Date.now();
+      state.members.push({ id: newId, name, role, badge, dot });
+      activeMemberId = newId;
+      document.getElementById('new-member-name').value = '';
+      window.closeModal('add-member-modal');
+      persistState();
+      window.showToast(`${name} (${role}) added to CareCircle`);
+    };
+
+    window.openSetupModal = function () {
       document.getElementById('setup-circle-name').value = state.circleName;
       document.getElementById('setup-primary-name').value = state.primaryCaregiver;
       document.getElementById('setup-care-window').value = state.careWindow;
+      document.getElementById('setup-emergency-phone').value = state.emergencyPhone;
       document.getElementById('setup-show-aide').checked = !!state.showAideShifts;
       document.getElementById('setup-modal').classList.remove('hidden');
     };
 
-    window.saveCircleCustomization = (e) => {
+    window.saveCircleCustomization = function (e) {
       e.preventDefault();
-      state.circleName = document.getElementById('setup-circle-name').value.trim();
-      state.primaryCaregiver = document.getElementById('setup-primary-name').value.trim();
-      state.careWindow = document.getElementById('setup-care-window').value.trim();
+      state.circleName = document.getElementById('setup-circle-name').value.trim() || state.circleName;
+      state.primaryCaregiver = document.getElementById('setup-primary-name').value.trim() || state.primaryCaregiver;
+      state.careWindow = document.getElementById('setup-care-window').value.trim() || state.careWindow;
+      state.emergencyPhone = document.getElementById('setup-emergency-phone').value.trim() || state.emergencyPhone;
       state.showAideShifts = document.getElementById('setup-show-aide').checked;
-      closeModal('setup-modal');
-      saveState();
+      if (!state.showAideShifts && calendarFilter === 'aide') calendarFilter = 'all';
+      window.closeModal('setup-modal');
+      persistState();
+      window.showToast('CareCircle updated!');
     };
 
-    window.resetToSampleDemo = () => {
+    window.resetToSampleDemo = function () {
       state = createDefaultState();
-      closeModal('setup-modal');
-      saveState();
+      activeMemberId = 'm1';
+      saveLocalState(state);
+      window.closeModal('setup-modal');
+      persistState();
+      window.showToast('Reset to default family setup');
     };
 
-    function renderCalendar() {
-      const y = calendarCursor.getFullYear(), m = calendarCursor.getMonth();
-      document.getElementById('calendar-period-title').textContent = calendarCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-      const firstDay = new Date(y, m, 1).getDay();
-      const start = new Date(y, m, 1 - firstDay);
-      let html = '';
-      for (let i = 0; i < 42; i++) {
-        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-        const key = fmtKey(d);
-        const events = getEventsForDate(key).filter(ev => calendarFilter === 'all' || ev.type === calendarFilter || (calendarFilter === 'meal' && ev.type === 'errand'));
-        html += `<div onclick="openDayDrawer('${key}')" class="min-h-[90px] p-1.5 border-b border-r border-cream-200 cursor-pointer bg-white hover:bg-sage-50/40">
-          <div class="text-xs font-extrabold mb-1">${d.getDate()}</div>
-          <div class="space-y-1">${events.slice(0, 3).map(ev => `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sage-50 text-slateNavy-900 truncate">${ev.title}${ev.description ? ` · ${ev.description}` : ''}</div>`).join('')}</div>
-        </div>`;
-      }
-      document.getElementById('calendar-grid-wrapper').innerHTML = `<div class="grid grid-cols-7">${html}</div>`;
-    }
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add('hidden');
+    };
 
+    // Main Render Loop
     function renderAll() {
       document.getElementById('header-title').textContent = state.circleName;
       document.getElementById('sidebar-circle-name').textContent = state.circleName;
       document.getElementById('sidebar-primary-name').textContent = `Primary: ${state.primaryCaregiver}`;
-      document.getElementById('header-subtitle').textContent = `Primary: ${state.primaryCaregiver} · Care Support: ${state.careWindow}`;
-      document.getElementById('active-member-select').innerHTML = state.members.map(m => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name}</option>`).join('');
+      document.getElementById('care-window-label').textContent = state.careWindow;
 
-      const taken = state.medications.filter(x => x.taken).length;
-      document.getElementById('quick-med-status').textContent = `${taken} of ${state.medications.length} checked off`;
-      document.getElementById('quick-med-pills').innerHTML = state.medications.map(x => `<button onclick="toggleMedication('${x.id}')" class="px-3 py-1 rounded-xl text-xs font-bold border ${x.taken ? 'bg-sage-100 border-sage-300 text-sage-700' : 'bg-cream-50 border-cream-200'}">${x.taken ? '✓ ' : ''}${x.name} (${x.time})</button>`).join('');
-      document.getElementById('medication-list-container').innerHTML = state.medications.map(x => `<label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-cream-200"><input type="checkbox" ${x.taken ? 'checked' : ''} onchange="toggleMedication('${x.id}')" class="w-4 h-4 accent-sage-600" /><span class="text-sm font-bold">${x.name} — ${x.time}${x.takenAt ? ` (at ${x.takenAt})` : ''}</span></label>`).join('');
+      const helperCount = state.members.filter((m) => m.role !== 'Primary Caregiver').length;
+      document.getElementById('header-subtitle').innerHTML = `Primary: <strong class="text-slateNavy-800">${state.primaryCaregiver}</strong> • ${helperCount} Family Helpers`;
 
-      document.getElementById('weekly-schedule-grid').innerHTML = state.schedule.map((day, idx) => `
-        <div class="bg-white rounded-2xl p-4 border border-cream-200 space-y-2">
-          <h3 class="font-extrabold text-sm">${day.day}</h3>
-          ${day.slots.filter(s => state.showAideShifts || s.type !== 'aide').map(s => `<div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200 text-xs"><p class="font-bold">${s.title}</p><p class="text-[11px] text-slate-600">${fmtTime(s.startTime)}–${fmtTime(s.endTime)}</p></div>`).join('')}
-        </div>`).join('');
+      // Show/Hide VA Aide Filter & Legend Pill
+      document.getElementById('filter-aide-btn').classList.toggle('hidden', !state.showAideShifts);
+      document.getElementById('legend-aide-pill').classList.toggle('hidden', !state.showAideShifts);
 
-      document.getElementById('safety-checklist-container').innerHTML = state.safetyChecklist.map(s => `<label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-cream-200"><input type="checkbox" ${s.checked ? 'checked' : ''} onchange="toggleSafetyCheck('${s.id}')" class="w-4 h-4 accent-sage-600" /><span class="text-sm font-semibold">${s.text}</span></label>`).join('');
-      document.getElementById('playbook-cards-grid').innerHTML = state.playbook.map(p => `<div class="bg-white rounded-2xl p-4 border border-cream-200"><h3 class="font-extrabold text-sm mb-1">${p.title}</h3><p class="text-xs text-slate-700">${p.content}</p></div>`).join('');
-      document.getElementById('handoff-feed-list').innerHTML = state.logs.map(l => `<div class="p-3 rounded-xl bg-white border border-cream-200 text-xs"><strong>${l.author}:</strong> ${l.notes}</div>`).join('');
+      const select = document.getElementById('active-member-select');
+      select.innerHTML = state.members
+        .map((m) => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name}</option>`)
+        .join('');
+
+      // Quick Medication Banner & Full Medication List
+      const meds = state.medications || [];
+      const takenCount = meds.filter((m) => m.taken).length;
+      document.getElementById('quick-med-status').textContent = `${takenCount} of ${meds.length} doses checked off today`;
+
+      document.getElementById('quick-med-pills').innerHTML = meds
+        .map(
+          (m) => `
+          <label onclick="toggleMedication('${m.id}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+            m.taken ? 'bg-sage-50 border-sage-200 text-sage-700 line-through' : 'bg-cream-50 border-cream-200 text-slateNavy-900 hover:border-sage-600'
+          }">
+            <input type="checkbox" ${m.taken ? 'checked' : ''} class="w-4 h-4 accent-sage-600 rounded pointer-events-none" />
+            <span>${m.name} (${m.time})</span>
+          </label>
+        `
+        )
+        .join('');
+
+      const medListEl = document.getElementById('medication-list-container');
+      medListEl.innerHTML = meds.length
+        ? meds
+            .map(
+              (m) => `
+              <div class="p-4 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
+                m.taken ? 'bg-sage-50/80 border-sage-200' : 'bg-cream-50 border-cream-200'
+              }">
+                <label onclick="toggleMedication('${m.id}')" class="flex items-start gap-3 cursor-pointer flex-1">
+                  <input type="checkbox" ${m.taken ? 'checked' : ''} class="mt-1 w-5 h-5 accent-sage-600 rounded pointer-events-none" />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-extrabold ${m.taken ? 'line-through text-slate-500' : 'text-slateNavy-900'}">${m.name}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-cream-200 text-slateNavy-700">${m.time}</span>
+                    </div>
+                    ${m.notes ? `<p class="text-xs text-slate-500 mt-0.5">${m.notes}</p>` : ''}
+                    ${
+                      m.taken
+                        ? `<p class="text-[11px] font-bold text-sage-700 mt-1">✅ Checked off by ${m.takenBy} at ${m.takenAt}</p>`
+                        : `<p class="text-[11px] font-semibold text-amberWarm-700 mt-1">Pending check-off</p>`
+                    }
+                  </div>
+                </label>
+                <button onclick="deleteMedication('${m.id}')" title="Remove medication" class="text-xs font-bold text-slate-400 hover:text-coral-600 px-2 py-1">✕</button>
+              </div>
+            `
+            )
+            .join('')
+        : `<p class="text-xs text-slate-500">No medications added yet.</p>`;
+
+      // Coverage Stats (respecting showAideShifts)
+      let totalSlots = 0;
+      let claimedSlots = 0;
+      const shiftCounts = {};
+      state.members.forEach((m) => (shiftCounts[m.id] = 0));
+
+      state.schedule.forEach((day) => {
+        day.slots
+          .filter((slot) => state.showAideShifts || slot.type !== 'aide')
+          .forEach((slot) => {
+            totalSlots++;
+            if (slot.claimedBy && shiftCounts[slot.claimedBy] !== undefined) {
+              claimedSlots++;
+              shiftCounts[slot.claimedBy]++;
+            }
+          });
+      });
+
+      const pct = totalSlots ? Math.round((claimedSlots / totalSlots) * 100) : 0;
+      document.getElementById('coverage-percent').textContent = `${pct}%`;
+      document.getElementById('coverage-fraction').textContent = `${claimedSlots}/${totalSlots} Slots`;
+      document.getElementById('coverage-bar').style.width = `${pct}%`;
+
+      // Render Roster Cards
+      document.getElementById('member-roster-grid').innerHTML = state.members
+        .map((m) => {
+          const count = shiftCounts[m.id] || 0;
+          const isActive = m.id === activeMemberId;
+          return `
+            <div onclick="setActiveMember('${m.id}')" class="cursor-pointer p-3.5 rounded-xl border transition-all ${
+              isActive
+                ? 'border-sage-600 bg-sage-50/70 ring-2 ring-sage-600/20'
+                : 'border-cream-200 bg-cream-50/60 hover:border-slate-300'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-slateNavy-900 truncate">${m.name}</span>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white border border-cream-200 text-slateNavy-800 shrink-0">${count} ${count === 1 ? 'slot' : 'slots'}</span>
+              </div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md border ${m.badge}">${m.role}</span>
+                ${isActive ? `<span class="text-[11px] font-bold text-sage-700">Active</span>` : ''}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Render Weekly Schedule Cards (with Description / Menu Note, hiding VA Aide unless enabled)
+      document.getElementById('weekly-schedule-grid').innerHTML = state.schedule
+        .map((day, dIdx) => {
+          const visibleSlots = day.slots.filter((slot) => state.showAideShifts || slot.type !== 'aide');
+          const slotsHtml = visibleSlots
+            .map((slot) => {
+              const helper = state.members.find((m) => m.id === slot.claimedBy);
+              const isAideSlot = slot.type === 'aide';
+              const isCareSlot = slot.type === 'care';
+              const isMealOrErrand = slot.type === 'meal' || slot.type === 'errand';
+              const timeLabel = formatTimeRange(slot.startTime, slot.endTime);
+
+              return `
+                <div class="p-3 rounded-xl border ${
+                  isAideSlot
+                    ? 'bg-cyan-50/60 border-cyan-200'
+                    : isCareSlot
+                    ? 'bg-amberWarm-50/60 border-amber-200'
+                    : 'bg-cream-50 border-cream-200'
+                } space-y-2">
+                  <div>
+                    <p class="text-xs font-bold text-slateNavy-900 leading-snug">${slot.title}</p>
+                    <p class="text-[11px] font-semibold text-slate-600 mt-0.5">🕒 ${timeLabel}</p>
+                    ${
+                      slot.description
+                        ? `<p class="text-[11px] font-medium text-slateNavy-800 bg-white border border-cream-200 rounded-lg px-2 py-1 mt-1.5 leading-snug">📝 ${slot.description}</p>`
+                        : isMealOrErrand
+                        ? `<button onclick="openClaimTimeModal('weekly', '${slot.id}', ${dIdx}, '')" class="text-[11px] font-semibold text-sage-700 hover:underline mt-1 block">+ Add meal / errand description</button>`
+                        : ''
+                    }
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    ${
+                      helper
+                        ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border ${helper.badge}">
+                             <span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${helper.name}
+                           </span>`
+                        : `<span class="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-dashed border-slate-300 text-slate-500">OPEN SLOT</span>`
+                    }
+                    <div class="flex items-center gap-1">
+                      <button onclick="openClaimTimeModal('weekly', '${slot.id}', ${dIdx}, '')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sage-600 hover:bg-sage-700 text-white shadow-sm transition-colors">
+                        ${!helper ? 'Claim / Note' : 'Edit'}
+                      </button>
+                      ${
+                        helper
+                          ? `<button onclick="releaseSlotClaim('weekly', '${slot.id}', ${dIdx}, '')" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-coral-50 text-coral-700 border border-coral-200">✕</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between border-b border-cream-200 pb-2">
+                <h3 class="font-extrabold text-sm text-slateNavy-900">${day.day}</h3>
+                <span class="text-[11px] font-semibold text-slate-400">${visibleSlots.filter((s) => s.claimedBy).length}/${visibleSlots.length} covered</span>
+              </div>
+              <div class="space-y-2.5">${slotsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Render Safety Checklist
+      const checkedCount = state.safetyChecklist.filter((i) => i.checked).length;
+      document.getElementById('safety-check-status').textContent = `${checkedCount} of ${state.safetyChecklist.length} verified`;
+      document.getElementById('safety-checklist-container').innerHTML = state.safetyChecklist
+        .map(
+          (item) => `
+          <label onclick="toggleSafetyCheck('${item.id}')" class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
+            item.checked ? 'bg-sage-50 border-sage-200' : 'bg-cream-50 border-cream-200 hover:border-slate-300'
+          }">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-sage-600 rounded pointer-events-none" />
+            <span class="text-sm font-medium ${item.checked ? 'line-through text-slate-500' : 'text-slateNavy-900'}">${item.text}</span>
+          </label>
+        `
+        )
+        .join('');
+
+      // Render Hardware Tracker
+      document.getElementById('hardware-list-container').innerHTML = state.hardwareItems
+        .map(
+          (hw) => `
+          <div class="p-3.5 rounded-xl border border-cream-200 bg-cream-50/70 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-slateNavy-900">${hw.name}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${hw.detail}</p>
+            </div>
+            <button onclick="toggleHardwareReady('${hw.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-colors ${
+              hw.ready
+                ? 'bg-sage-600 text-white border-sage-600'
+                : 'bg-amberWarm-100 text-amberWarm-700 border-amber-300'
+            }">
+              ${hw.ready ? 'Active / Ready' : 'Needs Setup'}
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      // Render Playbook Cards
+      document.getElementById('playbook-cards-grid').innerHTML = state.playbook
+        .map(
+          (card) => `
+          <div class="bg-white rounded-2xl p-5 border border-cream-200 border-l-4 ${card.accent} shadow-sm flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${card.tag}</span>
+                <button id="pb-btn-${card.id}" onclick="editPlaybookCard('${card.id}')" class="text-xs font-bold text-slateNavy-700 hover:underline">Edit</button>
+              </div>
+              <h3 class="text-base font-extrabold text-slateNavy-900 mb-2">${card.title}</h3>
+              <div id="pb-view-${card.id}" class="text-sm text-slateNavy-800 whitespace-pre-line leading-relaxed">${card.content}</div>
+              <textarea id="pb-edit-${card.id}" rows="4" class="hidden w-full rounded-xl border border-cream-200 bg-cream-50 p-2.5 text-sm text-slateNavy-900">${card.content}</textarea>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      // Render Restlessness Trend Chart
+      const daysOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      document.getElementById('agitation-chart').innerHTML = daysOrder
+        .map((d) => {
+          const dayLogs = state.logs.filter((l) => l.day === d);
+          const avg = dayLogs.length
+            ? dayLogs.reduce((acc, cur) => acc + cur.agitation, 0) / dayLogs.length
+            : 0;
+          const heightPct = avg ? Math.max(20, Math.round((avg / 5) * 100)) : 8;
+          const barColor =
+            avg >= 4 ? 'bg-coral-600' : avg >= 3 ? 'bg-amberWarm-600' : avg > 0 ? 'bg-sage-600' : 'bg-cream-200';
+
+          return `
+            <div class="flex flex-col items-center justify-end h-full">
+              <span class="text-[11px] font-extrabold text-slateNavy-800 mb-1">${avg ? avg.toFixed(1) : '-'}</span>
+              <div class="w-full max-w-[36px] rounded-t-lg transition-all duration-300 ${barColor}" style="height: ${heightPct}%"></div>
+              <span class="text-xs font-bold text-slate-600 mt-2">${d}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Render Handoff Feed
+      document.getElementById('log-count-badge').textContent = `${state.logs.length} entries`;
+      document.getElementById('handoff-feed-list').innerHTML = state.logs
+        .map((log) => {
+          const badgeStyle =
+            log.agitation >= 4
+              ? 'bg-coral-100 text-coral-700 border-coral-200'
+              : log.agitation === 3
+              ? 'bg-amberWarm-100 text-amberWarm-700 border-amber-200'
+              : 'bg-sage-100 text-sage-700 border-sage-200';
+
+          return `
+            <div class="p-4 rounded-xl border border-cream-200 bg-cream-50/70 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-slateNavy-900">${log.author}</span>
+                  <span class="text-xs text-slate-500">• ${log.timestamp}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">Restlessness: ${log.agitation}/5</span>
+                  ${log.hydrated ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-cream-200 text-slate-600">Hydrated</span>` : ''}
+                  ${log.bathroom ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-cream-200 text-slate-600">Bathroom OK</span>` : ''}
+                </div>
+              </div>
+              <p class="text-sm text-slateNavy-800 leading-relaxed">${log.notes}</p>
+            </div>
+          `;
+        })
+        .join('');
+
       renderCalendar();
     }
+
     renderAll();
+    initCloudSync();
   </script>
 </body>
 </html>
