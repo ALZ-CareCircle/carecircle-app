@@ -97,7 +97,7 @@
         <div class="flex items-center justify-between">
           <span class="text-[11px] uppercase tracking-wider font-semibold text-sage-200">Active Care Circle</span>
           <span id="sync-badge" class="inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Saved Locally
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Local Save
           </span>
         </div>
         <p id="sidebar-circle-name" class="font-bold text-sm text-white mt-1 truncate">Dad / Papa Care Circle</p>
@@ -252,7 +252,7 @@
 
         <div class="bg-slateNavy-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="text-xs sm:text-sm">
-            <span class="font-bold text-sage-200">Tip:</span> Tap any calendar date to claim Care Support, add a description (e.g., menu dish or grocery list), or copy the day's care summary.
+            <span class="font-bold text-sage-200">Tip:</span> Tap any calendar date to claim Care Support, enter start/end times, add a description (e.g., menu dish or grocery list), or copy the day's care summary.
           </div>
           <button onclick="copySundayGroupText()" class="py-2 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-xs shrink-0 transition-colors">
             Copy Weekly Group Text
@@ -266,7 +266,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-extrabold text-slateNavy-900">Care Team Roster</h2>
-              <p class="text-xs text-slate-500">Select a caregiver below to claim Care Support slots or add additional helpers.</p>
+              <p class="text-xs text-slate-500">Select a caregiver below to claim Care Support slots. Use Edit to change name, role, color, or phone number.</p>
             </div>
             <div class="flex items-center gap-3">
               <div class="text-right">
@@ -291,7 +291,7 @@
             <h3 class="text-base font-extrabold text-slateNavy-900">Weekly Care Support, Meals &amp; Errands</h3>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberWarm-50 border border-amber-200 text-amberWarm-700 font-semibold">
-                <span class="w-2 h-2 rounded-full bg-amberWarm-600"></span> Care Support (<span id="care-window-label">3:30 PM – 6:30 PM</span>)
+                <span class="w-2 h-2 rounded-full bg-amberWarm-600"></span> Care Support
               </span>
               <span id="legend-aide-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-semibold">
                 <span class="w-2 h-2 rounded-full bg-sky-600"></span> VA / Paid Aide
@@ -571,22 +571,22 @@
 
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Title</label>
-            <input id="new-cal-title" type="text" required placeholder="e.g., Dinner Drop-off or Pharmacy & Grocery Run" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
+            <input id="new-cal-title" type="text" required placeholder="e.g., Dinner Drop-off or Care Support" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
           </div>
 
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Description / Menu / Errand Details (Visible to Everyone)</label>
-            <input id="new-cal-description" type="text" placeholder="e.g., Chicken noodle soup & rolls (no tuna!) or Walgreens Rx + milk/bananas" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
+            <input id="new-cal-description" type="text" placeholder="e.g., Chicken noodle soup & rolls (no tuna!) or Walgreens Rx" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-medium" />
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Start Time</label>
-              <input id="new-cal-start" type="time" value="17:00" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Start Time <span class="text-slate-400 font-normal">(req. for Care Support)</span></label>
+              <input id="new-cal-start" type="time" value="" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">End Time</label>
-              <input id="new-cal-end" type="time" value="17:30" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">End Time <span class="text-slate-400 font-normal">(req. for Care Support)</span></label>
+              <input id="new-cal-end" type="time" value="" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-xs font-semibold text-slateNavy-900" />
             </div>
           </div>
 
@@ -622,14 +622,15 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Start Time</label>
-            <input id="claim-start-time" type="time" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
+            <label id="claim-start-label" class="block text-xs font-bold text-slateNavy-800 mb-1">Start Time <span class="text-coral-600">*</span></label>
+            <input id="claim-start-time" type="time" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slateNavy-800 mb-1">End Time</label>
-            <input id="claim-end-time" type="time" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
+            <label id="claim-end-label" class="block text-xs font-bold text-slateNavy-800 mb-1">End Time <span class="text-coral-600">*</span></label>
+            <input id="claim-end-time" type="time" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-semibold text-slateNavy-900" />
           </div>
         </div>
+        <p id="claim-time-hint" class="text-[11px] font-medium text-slate-500">Both Start and End times are required when claiming Care Support.</p>
         <div class="pt-2 flex gap-2.5">
           <button type="button" onclick="closeModal('claim-time-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-sm">Cancel</button>
           <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">Save Details</button>
@@ -701,20 +702,25 @@
     </div>
   </div>
 
-  <!-- MODAL 3: ADD HELPER -->
+  <!-- MODAL 3: ADD / EDIT HELPER (WITH OPTIONAL PHONE & DELETE) -->
   <div id="add-member-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-200 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slateNavy-900">Add Caregiver / Helper</h3>
+        <h3 id="member-modal-title" class="text-lg font-extrabold text-slateNavy-900">Add Caregiver / Helper</h3>
         <button onclick="closeModal('add-member-modal')" class="p-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-600">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form onsubmit="addFamilyMember(event)" class="space-y-3.5">
+      <form onsubmit="saveMemberForm(event)" class="space-y-3.5">
+        <input id="edit-member-id" type="hidden" value="" />
         <div>
           <label class="block text-xs font-bold text-slateNavy-800 mb-1">Helper Name</label>
           <input id="new-member-name" type="text" required placeholder="e.g., Aunt Sarah or Neighbor Sam" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-medium" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Phone Number <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="new-member-phone" type="tel" placeholder="e.g., (555) 123-4567" class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3.5 py-2.5 text-sm font-medium" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slateNavy-800 mb-1">Care Role</label>
@@ -732,17 +738,20 @@
             <option value="bg-amber-100 text-amber-800 border-amber-200|bg-amber-500">Warm Amber</option>
             <option value="bg-purple-100 text-purple-800 border-purple-200|bg-purple-600">Soft Plum</option>
             <option value="bg-rose-100 text-rose-800 border-rose-200|bg-rose-600">Warm Rose</option>
+            <option value="bg-teal-50 text-teal-800 border-teal-200|bg-teal-600">Teal</option>
+            <option value="bg-slateNavy-100 text-slateNavy-800 border-slate-300|bg-slate-700">Slate Navy</option>
           </select>
         </div>
-        <div class="pt-2 flex gap-2.5">
+        <div class="pt-2 flex flex-wrap gap-2.5">
+          <button id="delete-member-btn" type="button" onclick="deleteCurrentEditingMember()" class="hidden py-2.5 px-4 rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 border border-coral-200 font-bold text-sm">Delete</button>
           <button type="button" onclick="closeModal('add-member-modal')" class="flex-1 py-2.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateNavy-800 font-bold text-sm">Cancel</button>
-          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">Add to Circle</button>
+          <button id="save-member-submit-btn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm">Add to Circle</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 4: CUSTOMIZE CIRCLE (WITH SHOW/HIDE VA AIDE TOGGLE) -->
+  <!-- MODAL 4: CUSTOMIZE CIRCLE -->
   <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 space-y-5 my-auto">
       <div class="flex items-center justify-between">
@@ -767,15 +776,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Default Care Support Window</label>
-            <input id="setup-care-window" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slateNavy-800 mb-1">Emergency Contact Phone</label>
-            <input id="setup-emergency-phone" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-slateNavy-800 mb-1">Emergency Contact Phone</label>
+          <input id="setup-emergency-phone" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 font-semibold" />
         </div>
 
         <label class="flex items-center gap-2.5 p-3 rounded-xl bg-cream-50 border border-cream-200 cursor-pointer">
@@ -814,7 +817,7 @@
     }
 
     function formatTimeRange(start24, end24) {
-      if (!start24 && !end24) return 'Flexible';
+      if (!start24 && !end24) return '';
       if (start24 && end24) return `${formatTime12h(start24)} – ${formatTime12h(end24)}`;
       return formatTime12h(start24 || end24);
     }
@@ -823,16 +826,16 @@
       return {
         circleName: 'Dad / Papa Care Circle',
         primaryCaregiver: 'Mom / Nana',
-        careWindow: '3:30 PM – 6:30 PM',
+        careWindow: '',
         emergencyPhone: '(555) 234-5678',
         showAideShifts: false,
         members: [
-          { id: 'm1', name: 'Todd', role: 'Care Support Helper', dot: 'bg-emerald-600', badge: 'bg-sage-100 text-sage-700 border-sage-200' },
-          { id: 'm2', name: 'Sister', role: 'Care Support Helper', dot: 'bg-sky-600', badge: 'bg-sky-100 text-sky-800 border-sky-200' },
-          { id: 'm4', name: 'Local Helper 3', role: 'Care Support Helper', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
-          { id: 'm5', name: 'Local Helper 4', role: 'Care Support Helper', dot: 'bg-purple-600', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
-          { id: 'm6', name: 'Brother (GA)', role: 'Remote Operations Lead', dot: 'bg-slate-700', badge: 'bg-slateNavy-100 text-slateNavy-800 border-slate-300' },
-          { id: 'm0', name: 'Mom / Nana', role: 'Primary Caregiver', dot: 'bg-teal-600', badge: 'bg-teal-50 text-teal-800 border-teal-200' }
+          { id: 'm1', name: 'Todd', role: 'Care Support Helper', phone: '', dot: 'bg-emerald-600', badge: 'bg-sage-100 text-sage-700 border-sage-200' },
+          { id: 'm2', name: 'Sister', role: 'Care Support Helper', phone: '', dot: 'bg-sky-600', badge: 'bg-sky-100 text-sky-800 border-sky-200' },
+          { id: 'm4', name: 'Local Helper 3', role: 'Care Support Helper', phone: '', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
+          { id: 'm5', name: 'Local Helper 4', role: 'Care Support Helper', phone: '', dot: 'bg-purple-600', badge: 'bg-purple-100 text-purple-800 border-purple-200' },
+          { id: 'm6', name: 'Brother (GA)', role: 'Remote Operations Lead', phone: '', dot: 'bg-slate-700', badge: 'bg-slateNavy-100 text-slateNavy-800 border-slate-300' },
+          { id: 'm0', name: 'Mom / Nana', role: 'Primary Caregiver', phone: '', dot: 'bg-teal-600', badge: 'bg-teal-50 text-teal-800 border-teal-200' }
         ],
         medications: [
           { id: 'med-1', name: 'Blood Pressure & Aspirin', time: '8:00 AM', notes: 'Give with food and water', taken: true, takenBy: 'Mom / Nana', takenAt: '8:05 AM' },
@@ -844,63 +847,63 @@
             day: 'Monday',
             short: 'Mon',
             slots: [
-              { id: 'mon-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: 'Snack, photo album & calm music', claimedBy: 'm1' },
-              { id: 'mon-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: 'Daily care & light tidy', claimedBy: null },
-              { id: 'mon-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Tuna noodle casserole & green beans (enough for 2 nights)', claimedBy: 'm6' }
+              { id: 'mon-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'mon-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'mon-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Tuesday',
             short: 'Tue',
             slots: [
-              { id: 'tue-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: 'm2' },
-              { id: 'tue-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
-              { id: 'tue-3', title: 'House Reset & Trash Out', type: 'errand', startTime: '18:00', endTime: '18:30', description: 'Take bins to curb & restock paper towels', claimedBy: null }
+              { id: 'tue-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'tue-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'tue-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Wednesday',
             short: 'Wed',
             slots: [
-              { id: 'wed-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
-              { id: 'wed-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
-              { id: 'wed-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Add menu here (e.g. chicken soup or meatloaf—no tuna!)', claimedBy: null }
+              { id: 'wed-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'wed-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'wed-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Thursday',
             short: 'Thu',
             slots: [
-              { id: 'thu-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
-              { id: 'thu-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
-              { id: 'thu-3', title: 'Pharmacy & Grocery Pickup', type: 'errand', startTime: '16:00', endTime: '17:00', description: 'Walgreens refill + milk, bananas & decaf coffee', claimedBy: 'm6' }
+              { id: 'thu-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'thu-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'thu-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Friday',
             short: 'Fri',
             slots: [
-              { id: 'fri-1', title: 'Care Support', type: 'care', startTime: '15:30', endTime: '18:30', description: '', claimedBy: null },
-              { id: 'fri-2', title: 'VA / Paid Aide', type: 'aide', startTime: '09:00', endTime: '13:00', description: '', claimedBy: null },
-              { id: 'fri-3', title: 'Dinner Drop-off (No Hosting)', type: 'meal', startTime: '17:00', endTime: '17:30', description: 'Add Friday dinner dish so meals stay varied', claimedBy: null }
+              { id: 'fri-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'fri-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'fri-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Saturday',
             short: 'Sat',
             slots: [
-              { id: 'sat-1', title: 'Care Support', type: 'care', startTime: '09:30', endTime: '12:30', description: '', claimedBy: 'm1' },
-              { id: 'sat-2', title: 'VA / Paid Aide', type: 'aide', startTime: '13:00', endTime: '16:00', description: '', claimedBy: null },
-              { id: 'sat-3', title: 'Online Grocery Order & Delivery', type: 'errand', startTime: '10:00', endTime: '11:00', description: 'Weekly fruit, yogurt, soup & snacks delivery', claimedBy: 'm6' }
+              { id: 'sat-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'sat-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'sat-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           },
           {
             day: 'Sunday',
             short: 'Sun',
             slots: [
-              { id: 'sun-1', title: 'Care Support', type: 'care', startTime: '13:00', endTime: '16:00', description: '', claimedBy: null },
-              { id: 'sun-2', title: 'VA / Paid Aide', type: 'aide', startTime: '16:00', endTime: '19:00', description: '', claimedBy: null },
-              { id: 'sun-3', title: 'Pin Weekly Schedule & Med Check', type: 'errand', startTime: '19:00', endTime: '19:30', description: 'Refill weekly pill organizer & confirm Care Support', claimedBy: 'm6' }
+              { id: 'sun-1', title: 'Care Support', type: 'care', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'sun-2', title: 'VA / Paid Aide', type: 'aide', startTime: '', endTime: '', description: '', claimedBy: null },
+              { id: 'sun-3', title: 'Meal Drop-off', type: 'meal', startTime: '', endTime: '', description: '', claimedBy: null }
             ]
           }
         ],
@@ -967,16 +970,6 @@
             bathroom: true,
             notes: 'Closed blinds at 3:30 PM sharp. Gave medication with apple slices and decaf coffee—calm all evening.',
             timestamp: 'Mon • 6:25 PM'
-          },
-          {
-            id: 'l-2',
-            day: 'Tue',
-            author: 'Sister',
-            agitation: 3,
-            hydrated: true,
-            bathroom: true,
-            notes: 'Paced near front hall around 4:45 PM asking about work. Redirected with dinner prep and 60s music; settled within 10 mins.',
-            timestamp: 'Tue • 6:20 PM'
           }
         ]
       };
@@ -985,7 +978,12 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
+            return parsed;
+          }
+        }
       } catch (e) {
         console.warn('Could not read localStorage:', e);
       }
@@ -1001,7 +999,7 @@
     }
 
     let state = loadLocalState();
-    let activeMemberId = state.members?.[0]?.id || 'm1';
+    let activeMemberId = state.members[0]?.id || 'm1';
     let selectedLogAgitation = 2;
     let pendingClaimContext = null;
     let db = null;
@@ -1053,15 +1051,15 @@
             const overrideKey = `${dateKey}__${slot.id}`;
             const override = state.dateOverrides ? state.dateOverrides[overrideKey] : undefined;
             let claimedBy = slot.claimedBy;
-            let startTime = slot.startTime;
-            let endTime = slot.endTime;
+            let startTime = slot.startTime || '';
+            let endTime = slot.endTime || '';
             let description = slot.description || '';
 
             if (!useCurrentWeek) {
               claimedBy = override ? override.claimedBy : null;
-              if (override && override.startTime) startTime = override.startTime;
-              if (override && override.endTime) endTime = override.endTime;
-              if (override && override.description !== undefined) description = override.description;
+              startTime = override?.startTime || '';
+              endTime = override?.endTime || '';
+              description = override?.description !== undefined ? override.description : '';
             }
 
             items.push({
@@ -1086,6 +1084,8 @@
           items.push({
             ...ev,
             description: ev.description || '',
+            startTime: ev.startTime || '',
+            endTime: ev.endTime || '',
             time: formatTimeRange(ev.startTime, ev.endTime),
             source: 'custom'
           });
@@ -1159,38 +1159,40 @@
       window.showToast('Medication check-offs reset for new day');
     };
 
-    // Claiming with Description & Start/End Times
+    // Claiming with Required Times for Care Support (blank on open)
     window.openClaimTimeModal = function (source, itemId, dayIndex, dateKey) {
       let item = null;
       let description = '';
-      let startTime = '15:30';
-      let endTime = '18:30';
+      let startTime = '';
+      let endTime = '';
+      let isClaimed = false;
 
       if (source === 'weekly') {
         const slot = state.schedule[dayIndex]?.slots.find((s) => s.id === itemId);
         if (!slot) return;
         item = slot;
         description = slot.description || '';
-        startTime = slot.startTime || '15:30';
-        endTime = slot.endTime || '18:30';
+        isClaimed = !!slot.claimedBy;
+        startTime = isClaimed ? (slot.startTime || '') : '';
+        endTime = isClaimed ? (slot.endTime || '') : '';
 
         if (dateKey && !isSameWeekAsToday(parseDateKey(dateKey))) {
           const ov = state.dateOverrides?.[`${dateKey}__${itemId}`];
-          if (ov) {
-            if (ov.description !== undefined) description = ov.description;
-            if (ov.startTime) startTime = ov.startTime;
-            if (ov.endTime) endTime = ov.endTime;
-          }
+          isClaimed = !!(ov && ov.claimedBy);
+          description = ov?.description !== undefined ? ov.description : '';
+          startTime = isClaimed ? (ov?.startTime || '') : '';
+          endTime = isClaimed ? (ov?.endTime || '') : '';
         }
       } else {
         item = (state.customCalendarEvents || []).find((e) => e.id === itemId);
         if (!item) return;
         description = item.description || '';
-        startTime = item.startTime || '17:00';
-        endTime = item.endTime || '17:30';
+        isClaimed = !!item.claimedBy;
+        startTime = isClaimed ? (item.startTime || '') : '';
+        endTime = isClaimed ? (item.endTime || '') : '';
       }
 
-      pendingClaimContext = { source, itemId, dayIndex, dateKey };
+      pendingClaimContext = { source, itemId, dayIndex, dateKey, type: item.type };
       document.getElementById('claim-modal-title').textContent = item.title;
 
       const memberSel = document.getElementById('claim-member-select');
@@ -1199,20 +1201,41 @@
         .join('');
 
       document.getElementById('claim-description').value = description;
-      document.getElementById('claim-start-time').value = startTime;
-      document.getElementById('claim-end-time').value = endTime;
+      const startEl = document.getElementById('claim-start-time');
+      const endEl = document.getElementById('claim-end-time');
+      startEl.value = startTime;
+      endEl.value = endTime;
+
+      const requireTimes = item.type === 'care';
+      startEl.required = requireTimes;
+      endEl.required = requireTimes;
+      document.getElementById('claim-start-label').innerHTML = requireTimes
+        ? `Start Time <span class="text-coral-600">*</span>`
+        : `Start Time <span class="text-slate-400 font-normal">(optional)</span>`;
+      document.getElementById('claim-end-label').innerHTML = requireTimes
+        ? `End Time <span class="text-coral-600">*</span>`
+        : `End Time <span class="text-slate-400 font-normal">(optional)</span>`;
+      document.getElementById('claim-time-hint').textContent = requireTimes
+        ? 'Both Start and End times are required when claiming Care Support.'
+        : 'Times are optional for meals and errands.';
+
       document.getElementById('claim-time-modal').classList.remove('hidden');
     };
 
     window.confirmShiftClaimWithTime = function (e) {
       e.preventDefault();
       if (!pendingClaimContext) return;
-      const { source, itemId, dayIndex, dateKey } = pendingClaimContext;
+      const { source, itemId, dayIndex, dateKey, type } = pendingClaimContext;
       const chosenMemberId = document.getElementById('claim-member-select').value;
       const description = document.getElementById('claim-description').value.trim();
       const startTime = document.getElementById('claim-start-time').value;
       const endTime = document.getElementById('claim-end-time').value;
       const helper = state.members.find((m) => m.id === chosenMemberId);
+
+      if (type === 'care' && (!startTime || !endTime)) {
+        window.showToast('Please enter both Start and End times for Care Support.');
+        return;
+      }
 
       if (source === 'weekly') {
         const d = dateKey ? parseDateKey(dateKey) : TODAY_DATE;
@@ -1248,7 +1271,8 @@
       if (!document.getElementById('day-drawer-modal').classList.contains('hidden')) {
         renderDayDrawerEvents();
       }
-      window.showToast(`${helper ? helper.name : 'Caregiver'} updated (${formatTimeRange(startTime, endTime)})`);
+      const timeNote = formatTimeRange(startTime, endTime);
+      window.showToast(`${helper ? helper.name : 'Caregiver'} updated${timeNote ? ` (${timeNote})` : ''}`);
     };
 
     window.releaseSlotClaim = function (source, itemId, dayIndex, dateKey) {
@@ -1256,14 +1280,22 @@
         const d = dateKey ? parseDateKey(dateKey) : TODAY_DATE;
         if (!dateKey || isSameWeekAsToday(d)) {
           const slot = state.schedule[dayIndex]?.slots.find((s) => s.id === itemId);
-          if (slot) slot.claimedBy = null;
+          if (slot) {
+            slot.claimedBy = null;
+            slot.startTime = '';
+            slot.endTime = '';
+          }
         } else {
           if (!state.dateOverrides) state.dateOverrides = {};
-          state.dateOverrides[`${dateKey}__${itemId}`] = { claimedBy: null };
+          state.dateOverrides[`${dateKey}__${itemId}`] = { claimedBy: null, startTime: '', endTime: '' };
         }
       } else {
         const ev = (state.customCalendarEvents || []).find((c) => c.id === itemId);
-        if (ev) ev.claimedBy = null;
+        if (ev) {
+          ev.claimedBy = null;
+          ev.startTime = '';
+          ev.endTime = '';
+        }
       }
       persistState();
       if (!document.getElementById('day-drawer-modal').classList.contains('hidden')) {
@@ -1365,7 +1397,7 @@
                 <div>
                   <div class="flex items-center gap-2 mb-1">
                     ${typeBadge}
-                    <span class="text-[11px] font-bold text-slateNavy-700">${ev.time}</span>
+                    ${ev.time ? `<span class="text-[11px] font-bold text-slateNavy-700">${ev.time}</span>` : ''}
                   </div>
                   <p class="text-sm font-bold text-slateNavy-900">${ev.title}</p>
                   ${
@@ -1417,6 +1449,11 @@
       const endTime = document.getElementById('new-cal-end').value;
       if (!title) return;
 
+      if (type === 'care' && claimedBy && (!startTime || !endTime)) {
+        window.showToast('Start and End times are required when assigning Care Support.');
+        return;
+      }
+
       if (!state.customCalendarEvents) state.customCalendarEvents = [];
       state.customCalendarEvents.push({
         id: 'ce-' + Date.now(),
@@ -1431,6 +1468,8 @@
 
       document.getElementById('new-cal-title').value = '';
       document.getElementById('new-cal-description').value = '';
+      document.getElementById('new-cal-start').value = '';
+      document.getElementById('new-cal-end').value = '';
       persistState();
       renderDayDrawerEvents();
       window.showToast('Added to CareCircle Calendar!');
@@ -1450,8 +1489,9 @@
       const lines = [`📅 ${state.circleName.toUpperCase()} — ${label.toUpperCase()}`];
       events.forEach((ev) => {
         const helper = state.members.find((m) => m.id === ev.claimedBy);
+        const timePart = ev.time ? ` (${ev.time})` : '';
         const noteStr = ev.description ? ` — [${ev.description}]` : '';
-        lines.push(`• ${ev.title} (${ev.time}): ${helper ? `✅ ${helper.name}` : '[OPEN]'}${noteStr}`);
+        lines.push(`• ${ev.title}${timePart}: ${helper ? `✅ ${helper.name}` : '[OPEN]'}${noteStr}`);
       });
       lines.push(`⚡ Reminder: Check off scheduled meds, close blinds before dusk, and verify door chimes & Dad's tracker.`);
       window.copyTextToClipboard(lines.join('\n'), `Copied ${label} care plan!`);
@@ -1474,12 +1514,13 @@
         events.forEach((ev, idx) => {
           const helper = state.members.find((m) => m.id === ev.claimedBy);
           const who = helper ? helper.name : 'OPEN SLOT';
+          const timePart = ev.time ? ` (${ev.time})` : '';
           const desc = ev.description ? ` | Details: ${ev.description}` : '';
           icsLines.push('BEGIN:VEVENT');
           icsLines.push(`UID:${dtStamp}-${idx}@carecircle.app`);
           icsLines.push(`DTSTART;VALUE=DATE:${dtStamp}`);
-          icsLines.push(`SUMMARY:[${who}] ${ev.title} (${ev.time})`);
-          icsLines.push(`DESCRIPTION:${state.circleName} | Time: ${ev.time} | Assigned: ${who}${desc}`);
+          icsLines.push(`SUMMARY:[${who}] ${ev.title}${timePart}`);
+          icsLines.push(`DESCRIPTION:${state.circleName} | Assigned: ${who}${timePart}${desc}`);
           icsLines.push('END:VEVENT');
         });
       }
@@ -1550,6 +1591,7 @@
             .map((ev) => {
               const helper = state.members.find((m) => m.id === ev.claimedBy);
               const shortDesc = ev.description ? `: ${ev.description}` : '';
+              const timeSuffix = ev.startTime ? ` (${formatTime12h(ev.startTime)})` : '';
               if (!helper) {
                 return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-coral-50 border border-coral-200 text-[10px] font-bold text-coral-700 truncate" title="${ev.title}${shortDesc}">
                           <span class="w-1.5 h-1.5 rounded-full bg-coral-600 shrink-0"></span>
@@ -1558,7 +1600,7 @@
               }
               return `<div class="flex items-center gap-1 px-1.5 py-0.5 rounded border ${helper.badge} text-[10px] font-bold truncate" title="${helper.name} — ${ev.title}${shortDesc}">
                         <span class="w-1.5 h-1.5 rounded-full ${helper.dot || 'bg-current'} shrink-0"></span>
-                        <span class="truncate">${helper.name}${ev.type === 'meal' && ev.description ? ` (${ev.description})` : ` (${formatTime12h(ev.startTime)})`}</span>
+                        <span class="truncate">${helper.name}${ev.type === 'meal' && ev.description ? ` (${ev.description})` : timeSuffix}</span>
                       </div>`;
             })
             .join('');
@@ -1626,7 +1668,7 @@
                           ? `<p class="text-[10px] font-semibold text-slateNavy-800 bg-white/90 border border-cream-200 rounded px-1.5 py-1 leading-snug">📝 ${ev.description}</p>`
                           : ''
                       }
-                      <p class="text-[10px] text-slate-600 font-semibold">${ev.time}</p>
+                      ${ev.time ? `<p class="text-[10px] text-slate-600 font-semibold">${ev.time}</p>` : ''}
                       ${
                         helper
                           ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded border ${helper.badge}">
@@ -1798,7 +1840,7 @@
     window.copySundayGroupText = function () {
       let lines = [
         `📅 ${state.circleName.toUpperCase()} — WEEKLY CARE SUPPORT & MENU`,
-        `📌 Reply with any [OPEN] slot, your start/end times, and what meal/errand you're bringing so we don't repeat dishes!`,
+        `📌 Reply with any [OPEN] slot, your start/end times (for Care Support), and what meal/errand you're bringing!`,
         ``
       ];
 
@@ -1809,9 +1851,10 @@
           .forEach((slot) => {
             const member = state.members.find((m) => m.id === slot.claimedBy);
             const timeStr = formatTimeRange(slot.startTime, slot.endTime);
+            const timePart = timeStr ? ` (${timeStr})` : '';
             const status = member ? `✅ ${member.name}` : `[OPEN]`;
             const descStr = slot.description ? ` — [${slot.description}]` : '';
-            lines.push(`• ${slot.title} (${timeStr}): ${status}${descStr}`);
+            lines.push(`• ${slot.title}${timePart}: ${status}${descStr}`);
           });
         lines.push(``);
       });
@@ -1957,7 +2000,6 @@
     window.copyDoctorSummary = function () {
       const lines = [
         `📋 WEEKLY CARE & MEDICATION SUMMARY — ${state.circleName}`,
-        `Care Support Window: ${state.careWindow}`,
         ``
       ];
       state.logs.slice(0, 7).forEach((l) => {
@@ -1966,32 +2008,116 @@
       window.copyTextToClipboard(lines.join('\n'), 'Doctor summary copied!');
     };
 
-    // Add Helper
+    // Add / Edit / Delete Helpers
     window.openAddMemberModal = function () {
+      document.getElementById('member-modal-title').textContent = 'Add Caregiver / Helper';
+      document.getElementById('save-member-submit-btn').textContent = 'Add to Circle';
+      document.getElementById('edit-member-id').value = '';
+      document.getElementById('new-member-name').value = '';
+      document.getElementById('new-member-phone').value = '';
+      document.getElementById('new-member-role').value = 'Care Support Helper';
+      document.getElementById('delete-member-btn').classList.add('hidden');
       document.getElementById('add-member-modal').classList.remove('hidden');
     };
 
-    window.addFamilyMember = function (e) {
+    window.openEditMemberModal = function (memberId, event) {
+      if (event) event.stopPropagation();
+      const member = state.members.find((m) => m.id === memberId);
+      if (!member) return;
+      document.getElementById('member-modal-title').textContent = 'Edit Caregiver';
+      document.getElementById('save-member-submit-btn').textContent = 'Save Changes';
+      document.getElementById('edit-member-id').value = member.id;
+      document.getElementById('new-member-name').value = member.name;
+      document.getElementById('new-member-phone').value = member.phone || '';
+      document.getElementById('new-member-role').value = member.role;
+      const colorVal = `${member.badge}|${member.dot}`;
+      const colorSelect = document.getElementById('new-member-color');
+      if ([...colorSelect.options].some((o) => o.value === colorVal)) {
+        colorSelect.value = colorVal;
+      }
+      const delBtn = document.getElementById('delete-member-btn');
+      if (state.members.length > 1) {
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('add-member-modal').classList.remove('hidden');
+    };
+
+    window.saveMemberForm = function (e) {
       e.preventDefault();
+      const editId = document.getElementById('edit-member-id').value;
       const name = document.getElementById('new-member-name').value.trim();
+      const phone = document.getElementById('new-member-phone').value.trim();
       const role = document.getElementById('new-member-role').value;
       const colorRaw = document.getElementById('new-member-color').value;
       const [badge, dot] = colorRaw.split('|');
       if (!name) return;
 
-      const newId = 'm-' + Date.now();
-      state.members.push({ id: newId, name, role, badge, dot });
-      activeMemberId = newId;
-      document.getElementById('new-member-name').value = '';
+      if (editId) {
+        const member = state.members.find((m) => m.id === editId);
+        if (member) {
+          member.name = name;
+          member.phone = phone;
+          member.role = role;
+          member.badge = badge;
+          member.dot = dot;
+          window.showToast(`Updated ${name}`);
+        }
+      } else {
+        const newId = 'm-' + Date.now();
+        state.members.push({ id: newId, name, phone, role, badge, dot });
+        activeMemberId = newId;
+        window.showToast(`${name} (${role}) added to CareCircle`);
+      }
+
       window.closeModal('add-member-modal');
       persistState();
-      window.showToast(`${name} (${role}) added to CareCircle`);
+    };
+
+    window.deleteCurrentEditingMember = function () {
+      const editId = document.getElementById('edit-member-id').value;
+      if (!editId) return;
+      if (state.members.length <= 1) {
+        window.showToast('At least one caregiver must remain in the circle.');
+        return;
+      }
+      const target = state.members.find((m) => m.id === editId);
+      state.members = state.members.filter((m) => m.id !== editId);
+      state.schedule.forEach((day) => {
+        day.slots.forEach((slot) => {
+          if (slot.claimedBy === editId) {
+            slot.claimedBy = null;
+            slot.startTime = '';
+            slot.endTime = '';
+          }
+        });
+      });
+      if (state.dateOverrides) {
+        Object.keys(state.dateOverrides).forEach((k) => {
+          if (state.dateOverrides[k]?.claimedBy === editId) {
+            state.dateOverrides[k].claimedBy = null;
+            state.dateOverrides[k].startTime = '';
+            state.dateOverrides[k].endTime = '';
+          }
+        });
+      }
+      (state.customCalendarEvents || []).forEach((ev) => {
+        if (ev.claimedBy === editId) {
+          ev.claimedBy = null;
+        }
+      });
+      if (activeMemberId === editId) {
+        activeMemberId = state.members[0].id;
+      }
+      window.closeModal('add-member-modal');
+      persistState();
+      window.showToast(`${target ? target.name : 'Caregiver'} removed; their slots are now open.`);
     };
 
     window.openSetupModal = function () {
       document.getElementById('setup-circle-name').value = state.circleName;
       document.getElementById('setup-primary-name').value = state.primaryCaregiver;
-      document.getElementById('setup-care-window').value = state.careWindow;
       document.getElementById('setup-emergency-phone').value = state.emergencyPhone;
       document.getElementById('setup-show-aide').checked = !!state.showAideShifts;
       document.getElementById('setup-modal').classList.remove('hidden');
@@ -2001,7 +2127,6 @@
       e.preventDefault();
       state.circleName = document.getElementById('setup-circle-name').value.trim() || state.circleName;
       state.primaryCaregiver = document.getElementById('setup-primary-name').value.trim() || state.primaryCaregiver;
-      state.careWindow = document.getElementById('setup-care-window').value.trim() || state.careWindow;
       state.emergencyPhone = document.getElementById('setup-emergency-phone').value.trim() || state.emergencyPhone;
       state.showAideShifts = document.getElementById('setup-show-aide').checked;
       if (!state.showAideShifts && calendarFilter === 'aide') calendarFilter = 'all';
@@ -2028,12 +2153,10 @@
       document.getElementById('header-title').textContent = state.circleName;
       document.getElementById('sidebar-circle-name').textContent = state.circleName;
       document.getElementById('sidebar-primary-name').textContent = `Primary: ${state.primaryCaregiver}`;
-      document.getElementById('care-window-label').textContent = state.careWindow;
 
       const helperCount = state.members.filter((m) => m.role !== 'Primary Caregiver').length;
       document.getElementById('header-subtitle').innerHTML = `Primary: <strong class="text-slateNavy-800">${state.primaryCaregiver}</strong> • ${helperCount} Family Helpers`;
 
-      // Show/Hide VA Aide Filter & Legend Pill
       document.getElementById('filter-aide-btn').classList.toggle('hidden', !state.showAideShifts);
       document.getElementById('legend-aide-pill').classList.toggle('hidden', !state.showAideShifts);
 
@@ -2113,7 +2236,7 @@
       document.getElementById('coverage-fraction').textContent = `${claimedSlots}/${totalSlots} Slots`;
       document.getElementById('coverage-bar').style.width = `${pct}%`;
 
-      // Render Roster Cards
+      // Render Roster Cards with Edit button & optional Phone
       document.getElementById('member-roster-grid').innerHTML = state.members
         .map((m) => {
           const count = shiftCounts[m.id] || 0;
@@ -2128,16 +2251,20 @@
                 <span class="font-bold text-sm text-slateNavy-900 truncate">${m.name}</span>
                 <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white border border-cream-200 text-slateNavy-800 shrink-0">${count} ${count === 1 ? 'slot' : 'slots'}</span>
               </div>
-              <div class="mt-2 flex items-center justify-between">
+              ${m.phone ? `<p class="text-[11px] font-medium text-slate-500 mt-1 truncate">📞 ${m.phone}</p>` : ''}
+              <div class="mt-2 flex items-center justify-between gap-2">
                 <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md border ${m.badge}">${m.role}</span>
-                ${isActive ? `<span class="text-[11px] font-bold text-sage-700">Active</span>` : ''}
+                <div class="flex items-center gap-2">
+                  ${isActive ? `<span class="text-[11px] font-bold text-sage-700">Active</span>` : ''}
+                  <button onclick="openEditMemberModal('${m.id}', event)" class="text-[11px] font-bold text-slateNavy-700 hover:underline">Edit</button>
+                </div>
               </div>
             </div>
           `;
         })
         .join('');
 
-      // Render Weekly Schedule Cards (with Description / Menu Note, hiding VA Aide unless enabled)
+      // Render Weekly Schedule Cards
       document.getElementById('weekly-schedule-grid').innerHTML = state.schedule
         .map((day, dIdx) => {
           const visibleSlots = day.slots.filter((slot) => state.showAideShifts || slot.type !== 'aide');
@@ -2159,7 +2286,7 @@
                 } space-y-2">
                   <div>
                     <p class="text-xs font-bold text-slateNavy-900 leading-snug">${slot.title}</p>
-                    <p class="text-[11px] font-semibold text-slate-600 mt-0.5">🕒 ${timeLabel}</p>
+                    ${timeLabel ? `<p class="text-[11px] font-semibold text-slate-600 mt-0.5">🕒 ${timeLabel}</p>` : ''}
                     ${
                       slot.description
                         ? `<p class="text-[11px] font-medium text-slateNavy-800 bg-white border border-cream-200 rounded-lg px-2 py-1 mt-1.5 leading-snug">📝 ${slot.description}</p>`
