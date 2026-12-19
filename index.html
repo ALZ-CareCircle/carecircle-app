@@ -95,7 +95,14 @@
             <button onclick="openDayDrawer(selectedDateKey)" class="px-3.5 py-1.5 rounded-xl bg-sage-600 text-white font-bold text-xs">+ Add Entry</button>
           </div>
         </div>
-        <div id="calendar-member-legend" class="flex flex-wrap items-center gap-2 text-[11px]"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="calendar-member-legend" class="flex flex-wrap items-center gap-2 text-[11px]"></div>
+          <button id="clear-member-filters-btn" type="button" onclick="clearMemberFilters()" class="hidden px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-300 text-[11px] font-bold">Clear Selection</button>
+        </div>
+        <div id="member-filter-banner" class="hidden px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center justify-between gap-2">
+          <span id="member-filter-banner-text"></span>
+          <button type="button" onclick="clearMemberFilters()" class="underline font-bold shrink-0">Show Everyone</button>
+        </div>
         <div id="calendar-grid-wrapper" class="bg-white rounded-2xl border border-cream-200 overflow-hidden"></div>
       </section>
 
@@ -256,7 +263,7 @@
     const TODAY = new Date();
     let calendarCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
     let calendarFilter = 'all';
-    let selectedMemberFilter = null;
+    const selectedMemberFilters = new Set();
     let selectedDateKey = fmtKey(TODAY);
     let pendingClaim = null;
 
@@ -354,13 +361,16 @@
     };
     window.setActiveMember = (id) => { activeMemberId = id; persistState(); };
     window.setCalendarFilter = (f) => { calendarFilter = f; renderCalendar(); };
-    window.toggleMemberFilter = (id) => { selectedMemberFilter = selectedMemberFilter === id ? null : id; renderCalendar(); };
+    window.toggleMemberFilter = (id) => {
+      if (selectedMemberFilters.has(id)) selectedMemberFilters.delete(id);
+      else selectedMemberFilters.add(id);
+      renderAll();
+    };
+    window.clearMemberFilters = () => { selectedMemberFilters.clear(); renderAll(); };
     window.navigateCalendar = (d) => { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + d, 1); renderCalendar(); };
     window.jumpToToday = () => { calendarCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate()); selectedDateKey = fmtKey(TODAY); renderCalendar(); };
 
-    function getDateOverride(dateKey, slotId) {
-      return state.dateOverrides?.[dateKey]?.[slotId] || null;
-    }
+    function getDateOverride(dateKey, slotId) { return state.dateOverrides?.[dateKey]?.[slotId] || null; }
     function setDateOverride(dateKey, slotId, val) {
       state.dateOverrides[dateKey] = state.dateOverrides[dateKey] || {};
       state.dateOverrides[dateKey][slotId] = val;
@@ -396,7 +406,7 @@
       document.getElementById('claim-modal-title').textContent = slot.title;
       document.getElementById('claim-member-select').innerHTML =
         `<option value="">— Unassigned / Open Slot —</option>` +
-        state.members.map(m => `<option value="${m.id}" ${m.id === (slot.claimedBy || activeMemberId) ? 'selected' : ''}>${m.name}</option>`).join('');
+        state.members.map(m => `<option value="${m.id}" ${m.id === slot.claimedBy ? 'selected' : ''}>${m.name}</option>`).join('');
       if (!slot.claimedBy) document.getElementById('claim-member-select').value = activeMemberId;
       document.getElementById('claim-description').value = slot.description || '';
       const sEl = document.getElementById('claim-start-time');
@@ -477,7 +487,6 @@
       renderDrawer();
     };
 
-    // Silver Alert, Members, Playbook, Meds, Safety, Logs, Setup
     window.openSilverAlertModal = () => {
       const s = state.silverAlert;
       ['name','vitals','features','tracker','outfit','address'].forEach(k => document.getElementById(`alert-${k}`).value = s[k] || '');
@@ -515,7 +524,7 @@
       if (state.members.length <= 1) return showToast('At least one caregiver must remain.');
       state.members = state.members.filter(m => m.id !== id);
       if (activeMemberId === id) activeMemberId = state.members[0].id;
-      if (selectedMemberFilter === id) selectedMemberFilter = null;
+      selectedMemberFilters.delete(id);
       closeModal('add-member-modal'); persistState();
     };
 
@@ -531,20 +540,24 @@
     window.submitHandoffLog = (e) => { e.preventDefault(); state.logs.unshift({ id: 'l-' + Date.now(), day: document.getElementById('log-day').value, author: state.members.find(x => x.id === activeMemberId)?.name || 'Helper', agitation: Number(document.getElementById('log-agitation').value), notes: document.getElementById('log-notes').value.trim() }); document.getElementById('log-notes').value = ''; persistState(); };
     window.openSetupModal = () => { document.getElementById('setup-circle-name').value = state.circleName; document.getElementById('setup-primary-name').value = state.primaryCaregiver; document.getElementById('setup-emergency-phone').value = state.emergencyPhone; document.getElementById('setup-show-aide').checked = !!state.showAideShifts; document.getElementById('setup-modal').classList.remove('hidden'); };
     window.saveCircleCustomization = (e) => { e.preventDefault(); state.circleName = document.getElementById('setup-circle-name').value.trim(); state.primaryCaregiver = document.getElementById('setup-primary-name').value.trim(); state.emergencyPhone = document.getElementById('setup-emergency-phone').value.trim(); state.showAideShifts = document.getElementById('setup-show-aide').checked; closeModal('setup-modal'); persistState(); };
-    window.resetToSampleDemo = () => { state = createDefaultState(); activeMemberId = state.members[0].id; selectedMemberFilter = null; closeModal('setup-modal'); persistState(); };
+    window.resetToSampleDemo = () => { state = createDefaultState(); activeMemberId = state.members[0].id; selectedMemberFilters.clear(); closeModal('setup-modal'); persistState(); };
 
     function renderCalendar() {
       const y = calendarCursor.getFullYear(), m = calendarCursor.getMonth();
-      document.getElementById('calendar-period-title').textContent = calendarCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const monthLabel = calendarCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('calendar-period-title').textContent = monthLabel;
       const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
       let html = '';
+      let matchedCount = 0;
+
       for (let i = 0; i < 42; i++) {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
         const key = fmtKey(d);
         const events = getEventsForDate(key, false).filter(ev =>
           (calendarFilter === 'all' || ev.type === calendarFilter || (calendarFilter === 'meal' && ev.type === 'errand')) &&
-          (!selectedMemberFilter || ev.claimedBy === selectedMemberFilter)
+          (selectedMemberFilters.size === 0 || (ev.claimedBy && selectedMemberFilters.has(ev.claimedBy)))
         );
+        if (d.getMonth() === m) matchedCount += events.length;
         html += `<div onclick="openDayDrawer('${key}')" class="min-h-[90px] p-1.5 border-b border-r border-cream-200 cursor-pointer bg-white hover:bg-sage-50/40">
           <div class="text-xs font-extrabold mb-1">${d.getDate()}</div>
           <div class="space-y-1">${events.slice(0, 3).map(ev => {
@@ -555,6 +568,15 @@
         </div>`;
       }
       document.getElementById('calendar-grid-wrapper').innerHTML = `<div class="grid grid-cols-7">${html}</div>`;
+
+      const banner = document.getElementById('member-filter-banner');
+      if (selectedMemberFilters.size > 0) {
+        const names = state.members.filter(x => selectedMemberFilters.has(x.id)).map(x => x.name).join(', ');
+        document.getElementById('member-filter-banner-text').textContent = `Filtered by: ${names} (${matchedCount} assignment${matchedCount === 1 ? '' : 's'} in ${monthLabel}).`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
     }
 
     function renderAll() {
@@ -564,10 +586,12 @@
       document.getElementById('header-subtitle').textContent = `Primary: ${state.primaryCaregiver}`;
       document.getElementById('filter-aide-btn').classList.toggle('hidden', !state.showAideShifts);
       document.getElementById('active-member-select').innerHTML = state.members.map(m => `<option value="${m.id}" ${m.id === activeMemberId ? 'selected' : ''}>${m.name}</option>`).join('');
+
       document.getElementById('calendar-member-legend').innerHTML = state.members.map(m => {
-        const active = selectedMemberFilter === m.id;
-        return `<button type="button" onclick="toggleMemberFilter('${m.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${m.badge} ${active ? 'ring-2 ring-slateNavy-900 font-extrabold scale-105' : 'font-semibold opacity-90 hover:opacity-100'}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${m.name}</button>`;
+        const active = selectedMemberFilters.has(m.id);
+        return `<button type="button" aria-pressed="${active}" onclick="toggleMemberFilter('${m.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${m.badge} ${active ? 'ring-2 ring-red-500 border-red-600 font-extrabold scale-105' : 'font-semibold opacity-90 hover:opacity-100'}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${m.name}</button>`;
       }).join('');
+      document.getElementById('clear-member-filters-btn').classList.toggle('hidden', selectedMemberFilters.size === 0);
 
       const taken = state.medications.filter(x => x.taken).length;
       document.getElementById('quick-med-status').textContent = `${taken} of ${state.medications.length} checked off`;
