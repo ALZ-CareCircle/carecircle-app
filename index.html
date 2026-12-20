@@ -65,6 +65,7 @@
         <div class="flex items-center gap-2">
           <select id="active-member-select" onchange="setActiveMember(this.value)" class="bg-cream-100 border border-cream-200 rounded-xl px-2.5 py-1.5 text-xs font-bold"></select>
           <button onclick="openAddMemberModal()" class="py-2 px-3 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 font-bold text-xs">+ Add Help</button>
+          <button onclick="openSetupModal()" class="lg:hidden py-2 px-3 rounded-xl bg-cream-100 text-slateNavy-900 border border-cream-200 font-bold text-xs">Settings</button>
           <button onclick="openSilverAlertModal()" class="lg:hidden py-2 px-3 rounded-xl bg-coral-600 text-white font-bold text-xs">Alert</button>
         </div>
       </div>
@@ -254,7 +255,7 @@
     </div>
   </div>
 
-  <!-- Setup Modal -->
+  <!-- Setup Modal (includes JSON Backup & Import) -->
   <div id="setup-modal" class="fixed inset-0 z-50 hidden bg-slateNavy-900/75 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-3.5 shadow-2xl">
       <h3 class="text-lg font-extrabold">Customize Care Circle</h3>
@@ -263,6 +264,18 @@
         <input id="setup-primary-name" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
         <input id="setup-emergency-phone" type="text" required class="w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2" />
         <label class="flex items-center gap-2 text-xs font-bold"><input id="setup-show-aide" type="checkbox" class="w-4 h-4 accent-sage-600" /><span>Show VA / Paid Aide on calendar</span></label>
+
+        <div class="pt-3 border-t border-cream-200 space-y-2">
+          <p class="text-xs font-bold text-slateNavy-900">Backup &amp; Share (Pilot)</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportCareCircleJSON()" class="flex-1 py-2 px-3 rounded-xl bg-slateNavy-800 text-white text-xs font-bold">Export JSON</button>
+            <label class="flex-1 py-2 px-3 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 text-xs font-bold text-center cursor-pointer">
+              Import JSON
+              <input type="file" accept=".json,application/json" onchange="importCareCircleJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="resetToSampleDemo()" class="px-3 py-2 rounded-xl bg-cream-100 text-xs font-bold">Reset</button>
           <button type="button" onclick="closeModal('setup-modal')" class="flex-1 py-2 rounded-xl bg-cream-100 text-xs font-bold">Cancel</button>
@@ -366,6 +379,58 @@
       clearTimeout(window._t);
       window._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
+
+    window.exportCareCircleJSON = () => {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'carecircle-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported carecircle-backup.json');
+      } catch (err) {
+        showToast('Export failed: ' + err.message);
+      }
+    };
+
+    window.importCareCircleJSON = async (event) => {
+      const input = event.target;
+      const file = input.files?.[0];
+      if (!file) return;
+
+      try {
+        const rawText = await file.text();
+        const parsed = JSON.parse(rawText);
+
+        const hasMembers = Array.isArray(parsed?.members) && parsed.members.length > 0;
+        const hasSchedule = Array.isArray(parsed?.schedule);
+        const hasOverrides =
+          parsed?.dateOverrides !== null &&
+          typeof parsed?.dateOverrides === 'object' &&
+          !Array.isArray(parsed?.dateOverrides);
+
+        if (!hasMembers || !hasSchedule || !hasOverrides) {
+          showToast('Invalid backup: missing members, schedule, or dateOverrides.');
+          return;
+        }
+
+        state = hydrateState(parsed);
+        activeMemberId = state.members[0].id;
+        selectedMemberFilters.clear();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        closeModal('setup-modal');
+        showToast('Backup imported and saved!');
+      } catch (err) {
+        showToast('Could not read JSON file. Please check the file format.');
+      } finally {
+        input.value = '';
+      }
+    };
 
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
     window.switchTab = (tab) => {
