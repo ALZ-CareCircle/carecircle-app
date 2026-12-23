@@ -394,11 +394,41 @@
       saveCircleSnapshot();
     }
 
-    async function signInCareCircle(email) {
+   async function signInCareCircle(email) {
       const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
       if (error) showToast(error.message);
       else showToast('Check email for sign-in link.');
     }
+
+    window.handleMagicLinkSignIn = () => {
+      const email = document.getElementById('auth-email-input')?.value.trim();
+      if (!email) return showToast('Enter an email address first.');
+      signInCareCircle(email);
+    };
+
+    window.signOutCareCircle = async () => {
+      await sb.auth.signOut();
+      if (liveChannel) sb.removeChannel(liveChannel);
+      const label = document.getElementById('auth-status-label');
+      const outBtn = document.getElementById('auth-signout-btn');
+      if (label) label.textContent = 'Signed out (local mode)';
+      if (outBtn) outBtn.classList.add('hidden');
+      showToast('Signed out');
+    };
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      const label = document.getElementById('auth-status-label');
+      const outBtn = document.getElementById('auth-signout-btn');
+      if (!label || !outBtn) return;
+      if (session?.user?.email) {
+        label.textContent = `Synced as ${session.user.email}`;
+        outBtn.classList.remove('hidden');
+        syncCareCircle();
+      } else {
+        label.textContent = 'Signed out (local mode)';
+        outBtn.classList.add('hidden');
+      }
+    });
 
     function applyDbEventsToState(rows) {
       const overrides = {};
