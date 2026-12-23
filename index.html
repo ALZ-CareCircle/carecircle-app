@@ -358,14 +358,7 @@
           { id: 'h1', name: 'Door Chimes', detail: 'Check batteries monthly', ready: true },
           { id: 'h2', name: 'GPS Tracker', detail: 'Geofence active', ready: true }
         ],
-        silverAlert: {
-          name: 'Dad / Papa (Age 78)',
-          vitals: '"5'10\", 175 lbs"',
-          features: 'Silver/white hair, blue eyes',
-          tracker: 'GPS tracker in left shoe',
-          outfit: 'Flannel shirt, khaki slacks',
-          address: '124 Oakridge Lane'
-        },
+silverAlert: { name: 'Dad / Papa (Age 78)', vitals: "5'10\", 175 lbs", features: 'Silver/white hair, blue eyes', tracker: 'GPS tracker in left shoe', outfit: 'Flannel shirt, khaki slacks', address: '7465 Akron Rd' },
         playbook: [
           { id: 'pb-1', title: 'Exit-Seeking Redirection Script', tag: 'Safety', content: 'Walk calmly beside him, validate his feeling, and guide toward a snack or photo album.' },
           { id: 'pb-2', title: 'Dusk Transition Routine', tag: 'Daily Care', content: 'Turn on warm lamps, close blinds before dusk, play calm music, and check meds.' }
@@ -416,19 +409,12 @@
       showToast('Signed out');
     };
 
-    sb.auth.onAuthStateChange((_event, session) => {
-      const label = document.getElementById('auth-status-label');
-      const outBtn = document.getElementById('auth-signout-btn');
-      if (!label || !outBtn) return;
-      if (session?.user?.email) {
-        label.textContent = `Synced as ${session.user.email}`;
-        outBtn.classList.remove('hidden');
-        syncCareCircle();
-      } else {
-        label.textContent = 'Signed out (local mode)';
-        outBtn.classList.add('hidden');
-      }
-    });
+   sb.auth.onAuthStateChange((event, s) => {
+  const l = document.getElementById('auth-status-label'), b = document.getElementById('auth-signout-btn');
+  if (!l || !b) return;
+  if (s?.user?.email) { l.textContent = `Synced as ${s.user.email}`; b.classList.remove('hidden'); if (event === 'SIGNED_IN') syncCareCircle(); }
+  else { l.textContent = 'Signed out (local mode)'; b.classList.add('hidden'); }
+});
 
     function applyDbEventsToState(rows) {
       const overrides = {};
