@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CareCircle — Family Care &amp; Safety Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -287,6 +288,12 @@
 
   <script>
     const STORAGE_KEY = 'carecircle_state_v2';
+    const SUPABASE_URL = 'https://xtslqhqozkiwdkddaofe.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_694vwbXNfp-vG9s20gfevQ_JoLnQvGg';
+    const CIRCLE_ID = 'dad-papa-circle';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let liveChannel = null;
+
     const TODAY = new Date();
     let calendarCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
     let calendarFilter = 'all';
@@ -371,7 +378,129 @@
     let state = (() => { try { return hydrateState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return createDefaultState(); } })();
     let activeMemberId = state.members[0].id;
 
-    function persistState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      saveCircleSnapshot();
+    }
+
+    async function signInCareCircle(email) {
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+      if (error) showToast(error.message);
+      else showToast('Check email for sign-in link.');
+    }
+
+    function applyDbEventsToState(rows) {
+      const overrides = {};
+      const customEvents = [];
+
+      for (const row of rows) {
+        if (String(row.slot_key).startsWith('custom-')) {
+          customEvents.push({
+            id: row.slot_key,
+            dateKey: row.date_key,
+            type: row.event_type,
+            title: row.title,
+            description: row.description || '',
+            startTime: row.start_time || '',
+            endTime: row.end_time || '',
+            claimedBy: row.claimed_by || null
+          });
+        } else {
+          overrides[row.date_key] = overrides[row.date_key] || {};
+          overrides[row.date_key][row.slot_key] = {
+            claimedBy: row.claimed_by || null,
+            description: row.description || '',
+            startTime: row.start_time || '',
+            endTime: row.end_time || ''
+          };
+        }
+      }
+
+      state.dateOverrides = overrides;
+      state.customCalendarEvents = customEvents;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function upsertCalendarEventRow(ev) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const isCustom = String(ev.id).startsWith('c-') || String(ev.id).startsWith('custom-');
+      const slotKey = isCustom
+        ? (String(ev.id).startsWith('custom-') ? ev.id : `custom-${ev.id}`)
+        : String(ev.id);
+
+      const { error } = await sb.from('calendar_events').upsert({
+        circle_id: CIRCLE_ID,
+        date_key: ev.dateKey,
+        slot_key: slotKey,
+        event_type: ev.type || 'care',
+        title: ev.title || 'Shift',
+        description: ev.description || '',
+        start_time: ev.startTime || '',
+        end_time: ev.endTime || '',
+        claimed_by: ev.claimedBy || null
+      }, { onConflict: 'circle_id,date_key,slot_key' });
+
+      if (error) showToast('Calendar sync failed: ' + error.message);
+    }
+
+    async function deleteCalendarEventRow(dateKey, itemId) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const isCustom = String(itemId).startsWith('c-') || String(itemId).startsWith('custom-');
+      const slotKey = isCustom
+        ? (String(itemId).startsWith('custom-') ? itemId : `custom-${itemId}`)
+        : String(itemId);
+      await sb.from('calendar_events')
+        .delete()
+        .eq('circle_id', CIRCLE_ID)
+        .eq('date_key', dateKey)
+        .eq('slot_key', slotKey);
+    }
+
+    async function saveCircleSnapshot() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { error } = await sb.from('circles').upsert({ id: CIRCLE_ID, state }, { onConflict: 'id' });
+      if (error) showToast('Circle save failed: ' + error.message);
+    }
+
+    async function syncCareCircle() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { data: c } = await sb.from('circles').select('state').eq('id', CIRCLE_ID).maybeSingle();
+      if (c?.state) {
+        state = hydrateState({ ...state, ...c.state });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } else {
+        await sb.from('circles').upsert({ id: CIRCLE_ID, state }, { onConflict: 'id' });
+      }
+      const { data: rows } = await sb.from('calendar_events').select('*').eq('circle_id', CIRCLE_ID);
+      if (rows) applyDbEventsToState(rows);
+      renderAll();
+      if (liveChannel) sb.removeChannel(liveChannel);
+      liveChannel = sb
+        .channel('cc-sync')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'calendar_events', filter: `circle_id=eq.${CIRCLE_ID}` },
+          syncCareCircle
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'circles', filter: `id=eq.${CIRCLE_ID}` },
+          (payload) => {
+            if (payload.new?.state) {
+              state = hydrateState({ ...state, ...payload.new.state });
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+            }
+          }
+        )
+        .subscribe();
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       document.getElementById('toast-message').textContent = msg;
@@ -421,8 +550,7 @@
         state = hydrateState(parsed);
         activeMemberId = state.members[0].id;
         selectedMemberFilters.clear();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderAll();
+        persistState();
         closeModal('setup-modal');
         showToast('Backup imported and saved!');
       } catch (err) {
@@ -490,7 +618,7 @@
       const events = source === 'weekly' ? getEventsForDate(dateKey || fmtKey(TODAY), true) : getEventsForDate(dateKey || selectedDateKey, false);
       const slot = events.find(e => e.id === itemId);
       if (!slot) return;
-      pendingClaim = { source, itemId, dayIndex, dateKey: dateKey || selectedDateKey, type: slot.type };
+      pendingClaim = { source, itemId, dayIndex, dateKey: dateKey || selectedDateKey, type: slot.type, title: slot.title };
       document.getElementById('claim-modal-title').textContent = slot.title;
       document.getElementById('claim-member-select').innerHTML =
         `<option value="">— Unassigned / Open Slot —</option>` +
@@ -508,7 +636,7 @@
     window.confirmShiftClaimWithTime = (e) => {
       e.preventDefault();
       if (!pendingClaim) return;
-      const { source, itemId, dayIndex, dateKey, type } = pendingClaim;
+      const { source, itemId, dayIndex, dateKey, type, title } = pendingClaim;
       const claimedBy = document.getElementById('claim-member-select').value || null;
       const description = document.getElementById('claim-description').value.trim();
       const startTime = claimedBy ? document.getElementById('claim-start-time').value : '';
@@ -518,11 +646,15 @@
       if (source === 'weekly') {
         const slot = state.schedule[dayIndex]?.slots.find(s => s.id === itemId);
         if (slot) Object.assign(slot, { claimedBy, description, startTime, endTime });
-      } else if (String(itemId).startsWith('c-')) {
+      } else if (String(itemId).startsWith('c-') || String(itemId).startsWith('custom-')) {
         const ev = state.customCalendarEvents.find(x => x.id === itemId);
-        if (ev) Object.assign(ev, { claimedBy, description, startTime, endTime });
+        if (ev) {
+          Object.assign(ev, { claimedBy, description, startTime, endTime });
+          upsertCalendarEventRow(ev);
+        }
       } else {
         setDateOverride(dateKey, itemId, { claimedBy, description, startTime, endTime });
+        upsertCalendarEventRow({ id: itemId, dateKey, type, title, description, startTime, endTime, claimedBy });
       }
       closeModal('claim-time-modal');
       persistState();
@@ -531,14 +663,16 @@
 
     window.releasePendingClaim = () => {
       if (!pendingClaim) return;
-      const { source, itemId, dayIndex, dateKey } = pendingClaim;
+      const { source, itemId, dayIndex, dateKey, type, title } = pendingClaim;
       if (source === 'weekly') {
         const slot = state.schedule[dayIndex]?.slots.find(s => s.id === itemId);
         if (slot) Object.assign(slot, { claimedBy: null, startTime: '', endTime: '' });
-      } else if (String(itemId).startsWith('c-')) {
+      } else if (String(itemId).startsWith('c-') || String(itemId).startsWith('custom-')) {
         state.customCalendarEvents = state.customCalendarEvents.filter(x => x.id !== itemId);
+        deleteCalendarEventRow(dateKey, itemId);
       } else {
         setDateOverride(dateKey, itemId, { claimedBy: null, startTime: '', endTime: '', description: '' });
+        upsertCalendarEventRow({ id: itemId, dateKey, type, title, description: '', startTime: '', endTime: '', claimedBy: null });
       }
       closeModal('claim-time-modal');
       persistState();
@@ -560,17 +694,19 @@
     }
     window.addCalendarEvent = (e) => {
       e.preventDefault();
-      state.customCalendarEvents.push({
-        id: 'c-' + Date.now(), dateKey: selectedDateKey,
+      const newEv = {
+        id: 'custom-' + Date.now(), dateKey: selectedDateKey,
         type: document.getElementById('new-cal-type').value,
         title: document.getElementById('new-cal-title').value.trim(),
         description: document.getElementById('new-cal-description').value.trim(),
         startTime: document.getElementById('new-cal-start').value,
         endTime: document.getElementById('new-cal-end').value,
         claimedBy: activeMemberId
-      });
+      };
+      state.customCalendarEvents.push(newEv);
       document.getElementById('new-cal-title').value = '';
       document.getElementById('new-cal-description').value = '';
+      upsertCalendarEventRow(newEv);
       persistState();
       renderDrawer();
     };
@@ -725,7 +861,9 @@
       document.getElementById('handoff-feed-list').innerHTML = state.logs.map(l => `<div class="p-3.5 rounded-xl bg-white border border-cream-200 text-xs"><strong>${l.author}</strong> (${l.day}, ${l.agitation}/5): ${l.notes}</div>`).join('');
       renderCalendar();
     }
+
     renderAll();
+    syncCareCircle();
   </script>
 </body>
 </html>
