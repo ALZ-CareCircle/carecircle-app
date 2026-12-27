@@ -9,11 +9,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { background-color: #fcfbf8; color: #142538; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
             slateNavy: { 50: '#f3f6f9', 100: '#e4ebf2', 700: '#274463', 800: '#1d344d', 900: '#142538' },
             sage: { 50: '#f3f7f4', 100: '#e2ede5', 200: '#c5dbcc', 600: '#3f7356', 700: '#315b44' },
@@ -25,11 +30,6 @@
       }
     };
   </script>
-  <style>
-    body { background-color: #fcfbf8; color: #142538; -webkit-tap-highlight-color: transparent; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-sage-200 selection:text-slateNavy-900">
   <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm bg-slateNavy-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium">
