@@ -416,16 +416,30 @@ logs: [{ id: 'l1', day: 'Mon', author: 'Todd', agitation: 2, notes: 'Calm evenin
     }
 
    async function signInCareCircle(email) {
-      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
-      if (error) showToast(error.message);
-      else showToast('Check email for sign-in link.');
-    }
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: 'https://alz-carecircle.github.io/carecircle-app/' }
+  });
+  if (error) showToast(error.message);
+  else showToast('Check email for sign-in link.');
+}
 
-    window.handleMagicLinkSignIn = () => {
-      const email = document.getElementById('auth-email-input')?.value.trim();
-      if (!email) return showToast('Enter an email address first.');
-      signInCareCircle(email);
-    };
+sb.auth.onAuthStateChange((event, s) => {
+  const l = document.getElementById('auth-status-label');
+  const b = document.getElementById('auth-signout-btn');
+  const pill = document.getElementById('top-auth-pill');
+  if (s?.user?.email) {
+    const text = `Synced as ${s.user.email}`;
+    if (l) l.textContent = text;
+    if (pill) pill.textContent = text;
+    if (b) b.classList.remove('hidden');
+    if (event === 'SIGNED_IN') syncCareCircle();
+  } else {
+    if (l) l.textContent = 'Signed out (local mode)';
+    if (pill) pill.textContent = 'Local mode';
+    if (b) b.classList.add('hidden');
+  }
+});
 
     window.signOutCareCircle = async () => {
       await sb.auth.signOut();
