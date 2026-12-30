@@ -415,7 +415,7 @@ logs: [{ id: 'l1', day: 'Mon', author: 'Todd', agitation: 2, notes: 'Calm evenin
       saveCircleSnapshot();
     }
 
-   async function signInCareCircle(email) {
+async function signInCareCircle(email) {
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: 'https://alz-carecircle.github.io/carecircle-app/' }
@@ -433,7 +433,7 @@ sb.auth.onAuthStateChange((event, s) => {
     if (l) l.textContent = text;
     if (pill) pill.textContent = text;
     if (b) b.classList.remove('hidden');
-    if (event === 'SIGNED_IN') syncCareCircle();
+    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') syncCareCircle();
   } else {
     if (l) l.textContent = 'Signed out (local mode)';
     if (pill) pill.textContent = 'Local mode';
