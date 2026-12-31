@@ -415,14 +415,70 @@ logs: [{ id: 'l1', day: 'Mon', author: 'Todd', agitation: 2, notes: 'Calm evenin
       saveCircleSnapshot();
     }
 
+
+let authCooldownTimer = null;
+
+function resetAuthCooldownUI() {
+  clearInterval(authCooldownTimer);
+  authCooldownTimer = null;
+  const sendBtn = document.getElementById('auth-send-btn');
+  if (sendBtn) {
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send Link';
+  }
+}
+
 async function signInCareCircle(email) {
+  const sendBtn = document.getElementById('auth-send-btn');
+  const statusEl = document.getElementById('auth-status-label');
+  if (sendBtn) sendBtn.disabled = true;
+  if (statusEl) statusEl.textContent = 'Sending sign-in link...';
+
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: 'https://alz-carecircle.github.io/carecircle-app/' }
   });
-  if (error) showToast(error.message);
-  else showToast('Check email for sign-in link.');
+
+  if (error) {
+    resetAuthCooldownUI();
+    if (statusEl) statusEl.textContent = `Error: ${error.message}`;
+    showToast(error.message);
+    return;
+  }
+
+  const sentAt = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (statusEl) statusEl.textContent = `Link sent at ${sentAt} (check inbox/spam)`;
+  showToast('Check email for sign-in link.');
+
+  let remaining = 45;
+  clearInterval(authCooldownTimer);
+  authCooldownTimer = setInterval(() => {
+    remaining -= 1;
+    if (sendBtn) sendBtn.textContent = remaining > 0 ? `Wait ${remaining}s` : 'Send Link';
+    if (remaining <= 0) {
+      resetAuthCooldownUI();
+    }
+  }, 1000);
 }
+
+window.handleMagicLinkSignIn = () => {
+  const email = document.getElementById('auth-email-input')?.value.trim();
+  if (!email) return showToast('Enter an email address first.');
+  signInCareCircle(email);
+};
+
+window.signOutCareCircle = async () => {
+  await sb.auth.signOut();
+  if (liveChannel) sb.removeChannel(liveChannel);
+  resetAuthCooldownUI();
+  const label = document.getElementById('auth-status-label');
+  const pill = document.getElementById('top-auth-pill');
+  const outBtn = document.getElementById('auth-signout-btn');
+  if (label) label.textContent = 'Signed out (local mode)';
+  if (pill) pill.textContent = 'Local mode';
+  if (outBtn) outBtn.classList.add('hidden');
+  showToast('Signed out');
+};
 
 sb.auth.onAuthStateChange((event, s) => {
   const l = document.getElementById('auth-status-label');
@@ -441,99 +497,81 @@ sb.auth.onAuthStateChange((event, s) => {
   }
 });
 
-    window.signOutCareCircle = async () => {
-      await sb.auth.signOut();
-      if (liveChannel) sb.removeChannel(liveChannel);
-      const label = document.getElementById('auth-status-label');
-      const outBtn = document.getElementById('auth-signout-btn');
-      if (label) label.textContent = 'Signed out (local mode)';
-      if (outBtn) outBtn.classList.add('hidden');
-      showToast('Signed out');
-    };
+function applyDbEventsToState(rows) {
+  const overrides = {};
+  const customEvents = [];
 
-   sb.auth.onAuthStateChange((event, s) => {
-  const l = document.getElementById('auth-status-label'), b = document.getElementById('auth-signout-btn');
-  if (!l || !b) return;
-  if (s?.user?.email) { l.textContent = `Synced as ${s.user.email}`; b.classList.remove('hidden'); if (event === 'SIGNED_IN') syncCareCircle(); }
-  else { l.textContent = 'Signed out (local mode)'; b.classList.add('hidden'); }
-});
-
-    function applyDbEventsToState(rows) {
-      const overrides = {};
-      const customEvents = [];
-
-      for (const row of rows) {
-        if (String(row.slot_key).startsWith('custom-')) {
-          customEvents.push({
-            id: row.slot_key,
-            dateKey: row.date_key,
-            type: row.event_type,
-            title: row.title,
-            description: row.description || '',
-            startTime: row.start_time || '',
-            endTime: row.end_time || '',
-            claimedBy: row.claimed_by || null
-          });
-        } else {
-          overrides[row.date_key] = overrides[row.date_key] || {};
-          overrides[row.date_key][row.slot_key] = {
-            claimedBy: row.claimed_by || null,
-            description: row.description || '',
-            startTime: row.start_time || '',
-            endTime: row.end_time || ''
-          };
-        }
-      }
-
-      state.dateOverrides = overrides;
-      state.customCalendarEvents = customEvents;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  for (const row of rows) {
+    if (String(row.slot_key).startsWith('custom-')) {
+      customEvents.push({
+        id: row.slot_key,
+        dateKey: row.date_key,
+        type: row.event_type,
+        title: row.title,
+        description: row.description || '',
+        startTime: row.start_time || '',
+        endTime: row.end_time || '',
+        claimedBy: row.claimed_by || null
+      });
+    } else {
+      overrides[row.date_key] = overrides[row.date_key] || {};
+      overrides[row.date_key][row.slot_key] = {
+        claimedBy: row.claimed_by || null,
+        description: row.description || '',
+        startTime: row.start_time || '',
+        endTime: row.end_time || ''
+      };
     }
+  }
 
-    async function upsertCalendarEventRow(ev) {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
-      const isCustom = String(ev.id).startsWith('c-') || String(ev.id).startsWith('custom-');
-      const slotKey = isCustom
-        ? (String(ev.id).startsWith('custom-') ? ev.id : `custom-${ev.id}`)
-        : String(ev.id);
+  state.dateOverrides = overrides;
+  state.customCalendarEvents = customEvents;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-      const { error } = await sb.from('calendar_events').upsert({
-        circle_id: CIRCLE_ID,
-        date_key: ev.dateKey,
-        slot_key: slotKey,
-        event_type: ev.type || 'care',
-        title: ev.title || 'Shift',
-        description: ev.description || '',
-        start_time: ev.startTime || '',
-        end_time: ev.endTime || '',
-        claimed_by: ev.claimedBy || null
-      }, { onConflict: 'circle_id,date_key,slot_key' });
+async function upsertCalendarEventRow(ev) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const isCustom = String(ev.id).startsWith('c-') || String(ev.id).startsWith('custom-');
+  const slotKey = isCustom
+    ? (String(ev.id).startsWith('custom-') ? ev.id : `custom-${ev.id}`)
+    : String(ev.id);
 
-      if (error) showToast('Calendar sync failed: ' + error.message);
-    }
+  const { error } = await sb.from('calendar_events').upsert({
+    circle_id: CIRCLE_ID,
+    date_key: ev.dateKey,
+    slot_key: slotKey,
+    event_type: ev.type || 'care',
+    title: ev.title || 'Shift',
+    description: ev.description || '',
+    start_time: ev.startTime || '',
+    end_time: ev.endTime || '',
+    claimed_by: ev.claimedBy || null
+  }, { onConflict: 'circle_id,date_key,slot_key' });
 
-    async function deleteCalendarEventRow(dateKey, itemId) {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
-      const isCustom = String(itemId).startsWith('c-') || String(itemId).startsWith('custom-');
-      const slotKey = isCustom
-        ? (String(itemId).startsWith('custom-') ? itemId : `custom-${itemId}`)
-        : String(itemId);
-      await sb.from('calendar_events')
-        .delete()
-        .eq('circle_id', CIRCLE_ID)
-        .eq('date_key', dateKey)
-        .eq('slot_key', slotKey);
-    }
+  if (error) showToast('Calendar sync failed: ' + error.message);
+}
 
-    async function saveCircleSnapshot() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
-      const { error } = await sb.from('circles').upsert({ id: CIRCLE_ID, state }, { onConflict: 'id' });
-      if (error) showToast('Circle save failed: ' + error.message);
-    }
+async function deleteCalendarEventRow(dateKey, itemId) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const isCustom = String(itemId).startsWith('c-') || String(itemId).startsWith('custom-');
+  const slotKey = isCustom
+    ? (String(itemId).startsWith('custom-') ? itemId : `custom-${itemId}`)
+    : String(itemId);
+  await sb.from('calendar_events')
+    .delete()
+    .eq('circle_id', CIRCLE_ID)
+    .eq('date_key', dateKey)
+    .eq('slot_key', slotKey);
+}
 
+async function saveCircleSnapshot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { error } = await sb.from('circles').upsert({ id: CIRCLE_ID, state }, { onConflict: 'id' });
+  if (error) showToast('Circle save failed: ' + error.message);
+}
     async function syncCareCircle() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) return;
