@@ -968,16 +968,15 @@ async function saveCircleSnapshot() {
       renderCalendar();
     }
 
-    renderAll();
-    syncCareCircle();
-  </script>
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-cream-200 grid grid-cols-6 text-[10px] font-bold">
-  <button type="button" onclick="switchTab('calendar')" class="py-2.5 text-center text-slateNavy-900">Calendar</button>
-  <button type="button" onclick="switchTab('schedule')" class="py-2.5 text-center text-slate-600">Roster</button>
-  <button type="button" onclick="switchTab('meds')" class="py-2.5 text-center text-slate-600">Meds</button>
-  <button type="button" onclick="switchTab('safety')" class="py-2.5 text-center text-slate-600">Safety</button>
-  <button type="button" onclick="switchTab('playbook')" class="py-2.5 text-center text-slate-600">Playbook</button>
-  <button type="button" onclick="switchTab('logs')" class="py-2.5 text-center text-slate-600">Logs</button>
+   <nav
+  id="mobile-bottom-nav"
+  aria-label="Mobile navigation"
+  class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-cream-200 grid grid-cols-6 text-[10px] font-bold"
+>
+  <button type="button" data-nav="calendar" onclick="switchTab('calendar')" class="mobile-nav-btn py-2.5 text-center text-sage-700 bg-sage-50">Calendar</button>
+  <button type="button" data-nav="schedule" onclick="switchTab('schedule')" class="mobile-nav-btn py-2.5 text-center text-slate-600">Roster</button>
+  <button type="button" data-nav="meds" onclick="switchTab('meds')" class="mobile-nav-btn py-2.5 text-center text-slate-600">Meds</button>
+  <button type="button" data-nav="safety" onclick="switchTab('safety')" class="mobile-nav-btn py-2.5 text-center text-slate-600">Safety</button>
+  <button type="button" data-nav="playbook" onclick="switchTab('playbook')" class="mobile-nav-btn py-2.5 text-center text-slate-600">Playbook</button>
+  <button type="button" data-nav="logs" onclick="switchTab('logs')" class="mobile-nav-btn py-2.5 text-center text-slate-600">Logs</button>
 </nav>
-</body>
-</html>
