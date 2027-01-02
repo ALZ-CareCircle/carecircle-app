@@ -433,17 +433,59 @@ logs: [{ id: 'l1', day: 'Mon', author: 'Todd', agitation: 2, notes: 'Calm evenin
       return next;
     }
 
-    let state = (() => { try { return hydrateState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return createDefaultState(); } })();
+   let state = (() => { try { return hydrateState(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { return createDefaultState(); } })();
     let activeMemberId = state.members[0].id;
 
     function persistState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      hasUnsavedLocalChanges = true;
       renderAll();
       saveCircleSnapshot();
     }
 
-
+const ADMIN_EMAILS = ['tcb1026@gmail.com'];
 let authCooldownTimer = null;
+let lastSyncedIso = null;
+let hasUnsavedLocalChanges = false;
+
+function isAdminUser(email) {
+  return Boolean(email) && ADMIN_EMAILS.includes(String(email).toLowerCase());
+}
+
+function updateSyncLabels(email) {
+  const label = document.getElementById('auth-status-label');
+  const pill = document.getElementById('top-auth-pill');
+  const outBtn = document.getElementById('auth-signout-btn');
+  const adminBox = document.getElementById('admin-only-controls');
+  const syncLabel = document.getElementById('last-synced-label');
+  const resetBtn = document.getElementById('reset-demo-btn');
+
+  if (email) {
+    const text = `Synced as ${email}`;
+    if (label) label.textContent = text;
+    if (pill) pill.textContent = text;
+    if (outBtn) outBtn.classList.remove('hidden');
+    if (adminBox) adminBox.classList.toggle('hidden', !isAdminUser(email));
+    if (resetBtn) resetBtn.classList.toggle('hidden', !isAdminUser(email));
+  } else {
+    if (label) label.textContent = 'Signed out (local mode)';
+    if (pill) pill.textContent = 'Local mode';
+    if (outBtn) outBtn.classList.add('hidden');
+    if (adminBox) adminBox.classList.add('hidden');
+    if (resetBtn) resetBtn.classList.add('hidden');
+  }
+
+  if (syncLabel) {
+    if (!lastSyncedIso) {
+      syncLabel.textContent = 'Not synced yet';
+    } else {
+      const t = new Date(lastSyncedIso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      syncLabel.textContent = hasUnsavedLocalChanges
+        ? `Synced ${t} · local edits pending`
+        : `Last synced ${t}`;
+    }
+  }
+}
 
 function resetAuthCooldownUI() {
   clearInterval(authCooldownTimer);
@@ -456,13 +498,19 @@ function resetAuthCooldownUI() {
 }
 
 async function signInCareCircle(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!isAdminUser(cleanEmail)) {
+    showToast('Only designated circle admins can send sign-in links during the pilot.');
+    return;
+  }
+
   const sendBtn = document.getElementById('auth-send-btn');
   const statusEl = document.getElementById('auth-status-label');
   if (sendBtn) sendBtn.disabled = true;
   if (statusEl) statusEl.textContent = 'Sending sign-in link...';
 
   const { error } = await sb.auth.signInWithOtp({
-    email,
+    email: cleanEmail,
     options: { emailRedirectTo: 'https://alz-carecircle.github.io/carecircle-app/' }
   });
 
@@ -482,9 +530,7 @@ async function signInCareCircle(email) {
   authCooldownTimer = setInterval(() => {
     remaining -= 1;
     if (sendBtn) sendBtn.textContent = remaining > 0 ? `Wait ${remaining}s` : 'Send Link';
-    if (remaining <= 0) {
-      resetAuthCooldownUI();
-    }
+    if (remaining <= 0) resetAuthCooldownUI();
   }, 1000);
 }
 
@@ -498,31 +544,118 @@ window.signOutCareCircle = async () => {
   await sb.auth.signOut();
   if (liveChannel) sb.removeChannel(liveChannel);
   resetAuthCooldownUI();
-  const label = document.getElementById('auth-status-label');
-  const pill = document.getElementById('top-auth-pill');
-  const outBtn = document.getElementById('auth-signout-btn');
-  if (label) label.textContent = 'Signed out (local mode)';
-  if (pill) pill.textContent = 'Local mode';
-  if (outBtn) outBtn.classList.add('hidden');
+  lastSyncedIso = null;
+  hasUnsavedLocalChanges = false;
+  updateSyncLabels(null);
   showToast('Signed out');
 };
 
 sb.auth.onAuthStateChange((event, s) => {
-  const l = document.getElementById('auth-status-label');
-  const b = document.getElementById('auth-signout-btn');
-  const pill = document.getElementById('top-auth-pill');
-  if (s?.user?.email) {
-    const text = `Synced as ${s.user.email}`;
-    if (l) l.textContent = text;
-    if (pill) pill.textContent = text;
-    if (b) b.classList.remove('hidden');
-    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') syncCareCircle();
-  } else {
-    if (l) l.textContent = 'Signed out (local mode)';
-    if (pill) pill.textContent = 'Local mode';
-    if (b) b.classList.add('hidden');
+  const email = s?.user?.email || null;
+  updateSyncLabels(email);
+  if (email && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+    syncCareCircle();
   }
 });
+
+window.exportCareCircleBackupNow = () => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `carecircle-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Saved carecircle-backup-${stamp}.json`);
+};
+
+function mergeRemoteCircleState(remoteState) {
+  const localSnapshot = JSON.stringify(state);
+  const merged = hydrateState({ ...state, ...remoteState });
+  const mergedSnapshot = JSON.stringify(merged);
+
+  if (hasUnsavedLocalChanges && localSnapshot !== mergedSnapshot) {
+    showToast('Conflict notice: remote circle changed while local edits were pending. Export JSON if you need to compare.');
+  }
+
+  state = merged;
+  hasUnsavedLocalChanges = false;
+  lastSyncedIso = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+  state = merged;
+  hasUnsavedLocalChanges = false;
+  lastSyncedIso = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+async function syncCareCircle() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    updateSyncLabels(null);
+    return;
+  }
+
+  hasUnsavedLocalChanges = true;
+  const { data: c } = await sb.from('circles').select('state').eq('id', CIRCLE_ID).maybeSingle();
+  if (c?.state) {
+    mergeRemoteCircleState(c.state);
+  } else {
+    await sb.from('circles').upsert({ id: CIRCLE_ID, state }, { onConflict: 'id' });
+    hasUnsavedLocalChanges = false;
+    lastSyncedIso = new Date().toISOString();
+  }
+
+  const { data: rows } = await sb.from('calendar_events').select('*').eq('circle_id', CIRCLE_ID);
+  if (rows) {
+    applyDbEventsToState(rows);
+    lastSyncedIso = new Date().toISOString();
+  }
+
+  renderAll();
+  updateSyncLabels(session.user?.email || null);
+
+  if (liveChannel) sb.removeChannel(liveChannel);
+  liveChannel = sb
+    .channel('cc-sync')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'calendar_events', filter: `circle_id=eq.${CIRCLE_ID}` },
+      syncCareCircle
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'circles', filter: `id=eq.${CIRCLE_ID}` },
+      (payload) => {
+        if (payload.new?.state) {
+          mergeRemoteCircleState(payload.new.state);
+          renderAll();
+          updateSyncLabels(session.user?.email || null);
+        }
+      }
+    )
+    .subscribe();
+}
+
+window.switchTab = (tab) => {
+  document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(`view-${tab}`)?.classList.remove('hidden');
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.className = b.dataset.nav === tab
+      ? 'nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm bg-sage-600 text-white'
+      : 'nav-btn w-full text-left px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-slateNavy-800';
+  });
+
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+    b.className = b.dataset.nav === tab
+      ? 'mobile-nav-btn py-2.5 text-center text-sage-700 bg-sage-50'
+      : 'mobile-nav-btn py-2.5 text-center text-slate-600';
+  });
+};
 
 function applyDbEventsToState(rows) {
   const overrides = {};
